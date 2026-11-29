@@ -749,17 +749,17 @@
                 <td>Built its own lightweight GPU stand-in model in ~3 min to screen thousands of designs, then verified winners in C++ <code>TMAP8</code> (+6.2 MWe power, −8% startup fuel).</td>
               </tr>
               <tr class="muted-row">
-                <td><em>Human-Written GPU Twin (reference ceiling, not agent-built)</em></td>
+                <td><em>Human-Written GPU Twin (expert upper bound, not agent-built)</em></td>
                 <td><span class="badge badge-info">5 / 5 passed</span></td>
                 <td class="num">113.8 MWe</td>
                 <td class="num">0.889 kg</td>
-                <td>Ran <code>115,456</code> 3-year simulations in <code>24.4 s</code> on 1 A40 GPU (~<code>156,000×</code> faster than ~44 serial CPU days).</td>
+                <td>Manually reformulated as fast matrix-power steps + GPU batching + exact gradients: ran <code>115,456</code> 3-year simulations in <code>24.4 s</code> on 1 A40 GPU (~<code>156,000×</code> vs. ~44 serial CPU days).</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="note">
-          <strong>Two practical lessons:</strong> (1) Batching this compact 11-equation model on a GPU eliminates ~33–48 seconds of C++ solver startup overhead per run; and (2) the lessons that lifted autonomous agent teams from <code>0/9</code> to winning designs were not physics tricks—they were simple <em>teamwork habits</em> (commit a working baseline early and avoid single-agent editing bottlenecks).
+          <strong>Two practical lessons:</strong> (1) The <code>~156,000×</code> ceiling combines a mathematical reformulation (fast-forwarding linear repeating pulses via matrix powers) with GPU batching to eliminate ~33–48 s/run of C++ solver startup overhead; and (2) the lessons that lifted autonomous agent teams from <code>0/9</code> to winning designs (<code>108.1 MWe</code>, without seeing our reference twin) were simple <em>teamwork habits</em>—committing a working baseline early and avoiding single-agent editing bottlenecks.
         </p>
       </div>
     </section>
