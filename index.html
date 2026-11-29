@@ -582,7 +582,7 @@
       <div class="eyebrow">02 · Proof of Translation · ORNL TRANSFORM (Modelica)</div>
       <h2>Translating an ORNL Heat Exchanger to GPU: Accuracy &amp; Fair Speed Comparison</h2>
       <p class="lead">
-        Our main Modelica test uses ORNL's untouched <code>TRANSFORM</code> counter-current heat exchanger—where hot liquid metal transfers heat to molten salt flowing the opposite way while trace tritium leaks across the wall (15 time-varying temperatures and inventories plus a coupled wall-leakage equation). Standard rule-based translation (<code>Rumoca</code>) currently stops on its multi-file library structure.
+        Our main Modelica test instantiates ORNL's untouched <code>TRANSFORM</code> counter-current heat exchanger and PbLi/FLiBe fluid packages inside a lightweight wrapper that adds flow limiters and a coupled tritium wall-permeation equation (15 time-varying temperatures and inventories total). Standard rule-based translation (<code>Rumoca</code>) currently stops on the multi-file library structure.
       </p>
 
       <div class="grid-2">
@@ -749,17 +749,17 @@
                 <td>Built its own lightweight GPU stand-in model in ~3 min to screen thousands of designs, then verified winners in C++ <code>TMAP8</code> (+6.2 MWe power, −8% startup fuel).</td>
               </tr>
               <tr class="muted-row">
-                <td><em>Human-Written GPU Twin (expert upper bound, not agent-built)</em></td>
+                <td><em>Interactive Author + Frontier-AI GPU Twin (reference ceiling, not autonomous)</em></td>
                 <td><span class="badge badge-info">5 / 5 passed</span></td>
                 <td class="num">113.8 MWe</td>
                 <td class="num">0.889 kg</td>
-                <td>Manually reformulated as fast matrix-power steps + GPU batching + exact gradients: ran <code>115,456</code> 3-year simulations in <code>24.4 s</code> on 1 A40 GPU (~<code>156,000×</code> vs. ~44 serial CPU days).</td>
+                <td>Interactively reformulated as fast matrix-power steps + GPU batching + exact gradients: ran <code>115,456</code> 3-year simulations in <code>24.4 s</code> on 1 A40 GPU (~<code>156,000×</code> vs. ~44 serial CPU days).</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="note">
-          <strong>Two practical lessons:</strong> (1) The <code>~156,000×</code> ceiling combines a mathematical reformulation (fast-forwarding linear repeating pulses via matrix powers) with GPU batching to eliminate ~33–48 s/run of C++ solver startup overhead; and (2) the lessons that lifted autonomous agent teams from <code>0/9</code> to winning designs (<code>108.1 MWe</code>, without seeing our reference twin) were simple <em>teamwork habits</em>—committing a working baseline early and avoiding single-agent editing bottlenecks.
+          <strong>Key insight — small open-weight swarms approaching interactive frontier AI:</strong> Without human steering or access to our reference twin, an autonomous team backed by a small open-weight model jumped from <code>0/9</code> (unguided) to <strong><code>108.1 MWe</code></strong> with 11% less startup tritium (<code>0.790 kg</code> vs. <code>0.889 kg</code>)—approaching the <code>113.8 MWe</code> interactive author + frontier-AI ceiling. The difference-maker was simple <em>teamwork habits</em> learned across rounds (commit a working baseline early; avoid single-agent editing bottlenecks), while the <code>~156,000×</code> reference sweep speed comes from matrix-power reformulation + GPU batching eliminating ~33–48 s/run of C++ solver startup overhead.
         </p>
       </div>
     </section>
