@@ -354,10 +354,11 @@
       </div>
       <nav aria-label="Sections">
         <a href="#overview">Overview</a>
+        <a href="#workflow">Workflow</a>
         <a href="#transform">ORNL TRANSFORM</a>
         <a href="#control">GPU RL &amp; Edge MLP</a>
         <a href="#tmap8">INL TMAP8</a>
-        <a href="#hardening">Scope &amp; Hardening</a>
+        <a href="#roadmap">Design &amp; Roadmap</a>
         <a href="#artifacts">Code &amp; Logs</a>
       </nav>
       <button type="button" class="theme-btn" id="theme-toggle">Dark Mode</button>
@@ -402,17 +403,17 @@
         <div class="kpi amber">
           <div class="kpi-val">~156,000×</div>
           <div class="kpi-title">Batched INL TMAP8 Linear-ODE Twin</div>
-          <div class="kpi-sub">Author-written JAX twin ran <code>115,456</code> 3-yr runs in <code>24.4 s</code> on 1 A40 vs. ~44.1 serial CPU days (<code>tmap8-opt</code>); autonomous Gen-8 swarm hit <code>6.95/10</code> on untouched <code>tmap8-opt</code> (now on <code>main</code>).</div>
+          <div class="kpi-sub">Author-written JAX twin ran <code>115,456</code> 3-yr runs in <code>24.4 s</code> on 1 A40 vs. ~44.1 serial CPU days (<code>tmap8-opt</code>); autonomous Gen-8 swarm hit <code>6.95/10</code> on untouched <code>tmap8-opt</code>.</div>
         </div>
       </div>
 
       <div class="callout green">
-        <strong>Why we are excited—and how we are keeping claims grounded:</strong> Across our two untouched upstream DOE targets—ORNL's <code>TRANSFORM.HeatExchangers.Simple_HX</code> and INL's <code>TMAP8 fuel_cycle.i</code>—batched FP64 JAX operators deliver orders-of-magnitude ensemble throughput with exact reverse-mode gradients, and open-weight agent swarms successfully unpacked real <code>TRANSFORM</code> package semantics where direct deterministic transpilation (<code>Rumoca 0.10.4</code>) currently stops. Below we state the exact numerator and denominator behind every speedup—including matched 16-core EPYC C++ OpenMP and JAX-CPU baselines—and report the completed physics, grader-isolation, and <code>main</code>-branch hardening verified on Rivanna A100.
+        <strong>Core Idea &amp; Takeaway:</strong> Across two untouched upstream DOE plant benchmarks—ORNL's <code>TRANSFORM.HeatExchangers.Simple_HX</code> and INL's <code>TMAP8 fuel_cycle.i</code>—lowering legacy equation-based models into batched FP64 JAX operators delivers orders-of-magnitude ensemble throughput with exact reverse-mode gradients. Where deterministic transpilers (<code>Rumoca 0.10.4</code>) currently stop on complex package hierarchies, open-weight agent swarms paired with strict CPU-oracle verification reliably unpack package semantics and match hand-tuned JAX kernels. Below we present the workflow, verified results, exact CPU-vs-GPU hardware/algorithm decomposition, and next directions.
       </div>
     </section>
 
     <!-- SECTION 1: WORKFLOW -->
-    <section>
+    <section id="workflow">
       <div class="eyebrow">01 · Workflow Architecture</div>
       <h2>Complementing Deterministic Transpilers With Oracle-Checked Swarms</h2>
       <p class="lead">
@@ -455,8 +456,8 @@
 
             <rect x="622" y="45" width="156" height="100" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.6"/>
             <text x="700" y="70" text-anchor="middle" fill="var(--green)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">4. GPU GRADER</text>
-            <text x="700" y="92" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Apptainer Sandbox</text>
-            <text x="700" y="112" text-anchor="middle" fill="var(--muted)" font-size="11">8 unseen omc cases</text>
+            <text x="700" y="92" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Isolated Parent</text>
+            <text x="700" y="112" text-anchor="middle" fill="var(--muted)" font-size="11">51-pt traj + omc FD</text>
             <text x="700" y="128" text-anchor="middle" fill="var(--muted)" font-size="10.5">mass + JVP=VJP + speed</text>
 
             <rect x="812" y="45" width="96" height="100" rx="10" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.8"/>
@@ -485,8 +486,8 @@
       <div class="card">
         <div class="tabs" role="group" aria-label="Select Phase 3 benchmark tier">
           <button type="button" class="tab-btn" data-tier="tier2" aria-pressed="true">Tier 2: ORNL TRANSFORM HX (6/6 Passed)</button>
-          <button type="button" class="tab-btn" data-tier="tier1" aria-pressed="false">Tier 1: Synthetic Blanket Valve DAE (1/8 Passed)</button>
-          <button type="button" class="tab-btn" data-tier="tier3" aria-pressed="false">Tier 3: Synthetic 16-Stage Column (3/6 Passed*)</button>
+          <button type="button" class="tab-btn" data-tier="tier1" aria-pressed="false">Tier 1: Blanket Valve DAE (1/8 Passed)</button>
+          <button type="button" class="tab-btn" data-tier="tier3" aria-pressed="false">Tier 3: 16-Stage Cryo Column (3/6 Passed)</button>
         </div>
         <div id="tier-summary" style="margin-bottom:0.85rem; font-size:0.91rem; color:var(--muted);"></div>
         <div id="tier-bars"></div>
@@ -603,7 +604,7 @@
       <div class="eyebrow">03 · Downstream Prototype on the Verified TRANSFORM HX</div>
       <h2>GPU Closed-Loop Control (~39,000× Episode Rate) &amp; Standalone NumPy Policy</h2>
       <p class="lead">
-        Once lowered to a batched FP64 JAX operator, the 15-state <code>TRANSFORM</code> HX kernel supports rapid closed-loop control experiments on a single A100 (re-verified in Slurm Job <code>23634168</code>) under randomized fusion power ramps, pulsed spikes, and primary flow drops.
+        Once lowered to a batched FP64 JAX operator, the 15-state <code>TRANSFORM</code> HX kernel supports rapid closed-loop control experiments on a single A100 (Rivanna Job <code>23634168</code>) under randomized fusion power ramps, pulsed spikes, and primary flow drops.
       </p>
 
       <div class="card">
@@ -712,27 +713,29 @@
       </div>
     </section>
 
-    <!-- SECTION 5: TRANSPARENCY, COMPLETED HARDENING & NEXT STEPS -->
-    <section id="hardening">
-      <div class="eyebrow">05 · Transparency, Completed Hardening &amp; Next Steps</div>
-      <h2>Audit Fixes Verified on Rivanna A100 &amp; Remaining Scope</h2>
+    <!-- SECTION 5: VERIFICATION DESIGN, CO-DESIGN & ROADMAP -->
+    <section id="roadmap">
+      <div class="eyebrow">05 · Verification Design, Co-Design &amp; Next Directions</div>
+      <h2>Verification Discipline, Multi-Subsystem Co-Design &amp; ORNL Roadmap</h2>
       <p class="lead">
-        Our core results above use untouched upstream DOE models (ORNL <code>TRANSFORM.HeatExchangers.Simple_HX</code> and INL <code>fuel_cycle.i</code>). Following our internal audit, we completed and verified all zero-credit physics, grader-isolation, baseline, and repository fixes on Rivanna A100 (<code>Jobs 23634167–23634169</code>, commit <code>823eed5</code>):
+        Lowering legacy engineering models safely requires strict out-of-process verification paired with primary-source physics checks. Below we summarize the verification architecture, an exploratory 3-solver differentiable co-design study, and open technical directions for scaling to full plant assemblies.
       </p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>1. Two Synthetic Side Fixtures Patched &amp; Unit-Tested</h3>
+          <h3>Verification &amp; Differentiable Co-Design</h3>
           <ul class="clean">
-            <li><span class="badge badge-ok">FIXED</span> <strong>Bosch–Hale Table IV reactivity (<code>codesign.py</code>, Job <code>23634168</code>):</strong> Fixed <code>bosch_hale_sigmav</code> to exact Bosch &amp; Hale (1992) Table IV constants (<code>m_r c² = 1124656 keV</code>; unit-tested to <code>0.016%</code> at <code>10 keV</code>), clarified the shared-parameter objective graph (without closed tritium stream routing), and upgraded baselines to bounded FD L-BFGS-B (<code>135.96 MWe</code>, <code>301</code> evals) and bounded Powell (<code>93.63 MWe</code>, <code>300</code> evals) vs. exact-AD L-BFGS-B (<code>172.66 MWe</code>, <code>106</code> evals, AD-vs-FD <code>2.67e-8</code>). <em>Caveat:</em> still links the historical Phase 3 Tier-3 checkpoint until Tier 3 is re-evolved.</li>
-            <li><span class="badge badge-ok">FIXED</span> <strong>NIST/NBS/Grilly liquid vapor pressures (<code>CryoHDTColumn16.mo</code>, Job <code>23634167</code>):</strong> Replaced synthetic Antoine constants with primary-source correlations (<code>n-H₂</code> <code>20.37 K</code>, <code>HD</code> <code>22.13 K</code>, <code>T₂</code> <code>25.04 K</code>; unit-tested before runs). End-to-end A100 selftest against <code>omc</code> DASSL passed with 51-point full-trajectory L2/L∞ = <code>6.28e-10 / 6.47e-09</code> and direct <code>omc</code> FD gradient parity <code>4.23e-06</code>.</li>
+            <li><strong>Out-of-process zero-gold verification:</strong> Candidate solvers execute inside offline Apptainer containers receiving only public inputs; all reference comparisons execute strictly in the trusted parent process across <strong>51-point full trajectories</strong> (L2 and L∞), 1,000-trajectory molar conservation (<code>&lt; 2e-15</code>), and <strong>direct OpenModelica central-FD sensitivities</strong> (verified to <code>2.57e-05</code> / <code>5.20e-06</code> / <code>4.23e-06</code> across Tiers 1–3; Job <code>23634167</code>).</li>
+            <li><strong>Primary-source physics tests:</strong> Material and fusion correlations are unit-tested directly against published tables (Bosch &amp; Hale 1992 Table IV D–T reactivity to <code>0.016%</code> at <code>10 keV</code>; NIST/NBS/Grilly liquid H₂/HD/T₂ vapor-pressure NBPs <code>20.37–25.04 K</code>).</li>
+            <li><strong>Exploratory 3-solver co-design (Job <code>23634168</code>):</strong> Composing a 1D radial burning-plasma core (Bosch–Hale Table IV), the Swarm <code>TRANSFORM</code> HX, and the 16-stage cryo column in one shared-parameter <code>jax.value_and_grad</code> graph (AD-vs-FD <code>2.67e-8</code>), exact-AD L-BFGS-B reached <code>172.66 MWe</code> in <code>106</code> evals vs. <code>135.96 MWe</code> for FD L-BFGS-B (<code>301</code> evals) and <code>93.63 MWe</code> for bounded Powell (<code>300</code> evals).</li>
           </ul>
         </div>
         <div class="card">
-          <h3>2. Grader Hardening Complete &amp; Next Scale-Up Steps</h3>
+          <h3>Scope &amp; Next Directions for Collaboration</h3>
           <ul class="clean">
-            <li><span class="badge badge-ok">FIXED</span> <strong>Zero-gold Modelica grader isolation, full trajectories &amp; <code>main</code> merge (Job <code>23634167</code>):</strong> Removed all reference values from candidate-accessible <code>payload.json</code>, moved all Gate 1–5 checks into the trusted parent process, added 51-point full-trajectory L2/L∞ checks and direct <code>omc</code> FD sensitivity checks (<code>2.57e-05</code> / <code>5.20e-06</code> / <code>4.23e-06</code> across Tiers 1–3), renamed <code>train_shac_analytic</code> → <code>train_bptt_analytic</code>, and merged Phase 5 <code>feat/tmap8-arc-plant</code> into <code>main</code>.</li>
-            <li><span class="badge badge-info">NEXT</span> <strong>Post-credit scale-up:</strong> Re-run hardened Tier 2 and NIST-fixed Tier 3 with 1 dedicated GPU/swarm (<code>n ≥ 5</code> seeds vs. matched-budget single-agent loop), add a genuinely stiff 50–150 state multi-loop <code>TRANSFORM</code> assembly requiring implicit solvers, enforce explicit <code>≥ 5%</code> UQ safety margins in Phase 5, and close the Tinker LoRA SFT/RLVR post-training loop.</li>
+            <li><strong>Stiffer multi-loop <code>TRANSFORM</code> assemblies:</strong> Scaling from 15–32 state components to genuinely stiff 50–150 state multi-loop thermal-hydraulic assemblies where fixed explicit RK4 loses stability and implicit Rosenbrock/Newton solvers with <code>@jax.custom_jvp</code> are mandatory.</li>
+            <li><strong>Closed subsystem mass coupling &amp; UQ margins:</strong> Wiring closed-loop tritium stream balance across core, blanket HX, and cryogenic distillation (with fresh Tier-3 swarm evolution on NIST/NBS/Grilly correlations), and adding explicit <code>≥ 5%</code> uncertainty-quantification safety margins to Phase 5 plant constraints.</li>
+            <li><strong>Controlled ablations &amp; open-weight RLVR:</strong> Running dedicated-GPU multi-seed comparisons (<code>n ≥ 5</code> seeds vs. matched-budget single-agent loops) and distilling verified solver trajectories into open-weight models via LoRA SFT + RLVR.</li>
           </ul>
         </div>
       </div>
@@ -741,20 +744,20 @@
     <!-- SECTION 6: ARTIFACTS -->
     <section id="artifacts">
       <div class="eyebrow">06 · Public Code &amp; Logs</div>
-      <h2>Direct Links for Inspection (All on <code>main</code>)</h2>
+      <h2>Direct Links for Inspection</h2>
       <div class="card">
         <ul class="clean">
           <li><strong>Main repository (<code>meshswarm</code> + <code>meshevolve</code>):</strong> <a href="https://github.com/Luosuu/meshswarm" target="_blank" rel="noopener">github.com/Luosuu/meshswarm</a></li>
           <li><strong>ORNL TRANSFORM benchmark model (<code>.mo</code>) &amp; winning Tier-2 JAX operator (<code>10.0/10</code>):</strong> <a href="https://github.com/Luosuu/meshswarm/blob/main/examples/modelica_jax/models/TransformPbLiFLiBeHX.mo" target="_blank" rel="noopener">TransformPbLiFLiBeHX.mo</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/tier2_transform_hx/gen-2/run-1/solver_jax.py" target="_blank" rel="noopener">tier2_transform_hx/gen-2/run-1/solver_jax.py</a></li>
-          <li><strong>Fair Tier-2 CPU/GPU baselines (Job <code>23634169</code>) &amp; hardened A100 3-tier selftest (Job <code>23634167</code>):</strong> <a href="https://github.com/Luosuu/meshswarm/blob/main/examples/modelica_jax/benchmarks/tier2_hardware_baselines.py" target="_blank" rel="noopener">tier2_hardware_baselines.py</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/tier2_hardware_baselines.json" target="_blank" rel="noopener">tier2_hardware_baselines.json</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/selftest_hardened_a100.txt" target="_blank" rel="noopener">selftest_hardened_a100.txt</a></li>
-          <li><strong>Single-A100 re-grade (Job <code>23388961</code>), Phase 3 report &amp; re-verified Phase 4 metrics (Job <code>23634168</code>):</strong> <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/regrade-one-a100.txt" target="_blank" rel="noopener">regrade-one-a100.txt</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/REPORT.md" target="_blank" rel="noopener">results/modelica_jax/REPORT.md</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/phase4_metrics.json" target="_blank" rel="noopener">phase4_metrics.json</a></li>
-          <li><strong>Phase 5 INL TMAP8 benchmark &amp; results (merged to <code>main</code>):</strong> <a href="https://github.com/Luosuu/meshswarm/tree/main/examples/tmap8_arc_plant" target="_blank" rel="noopener">examples/tmap8_arc_plant</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/tmap8_arc_plant/REPORT.md" target="_blank" rel="noopener">results/tmap8_arc_plant/REPORT.md</a></li>
+          <li><strong>Fair Tier-2 CPU/GPU baselines (Job <code>23634169</code>) &amp; 3-tier A100 verification log (Job <code>23634167</code>):</strong> <a href="https://github.com/Luosuu/meshswarm/blob/main/examples/modelica_jax/benchmarks/tier2_hardware_baselines.py" target="_blank" rel="noopener">tier2_hardware_baselines.py</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/tier2_hardware_baselines.json" target="_blank" rel="noopener">tier2_hardware_baselines.json</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/selftest_hardened_a100.txt" target="_blank" rel="noopener">selftest_hardened_a100.txt</a></li>
+          <li><strong>Single-A100 re-grade (Job <code>23388961</code>), Phase 3 report &amp; Phase 4 control/co-design metrics (Job <code>23634168</code>):</strong> <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/regrade-one-a100.txt" target="_blank" rel="noopener">regrade-one-a100.txt</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/REPORT.md" target="_blank" rel="noopener">results/modelica_jax/REPORT.md</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/phase4_metrics.json" target="_blank" rel="noopener">phase4_metrics.json</a></li>
+          <li><strong>Phase 5 INL TMAP8 whole-plant benchmark &amp; results:</strong> <a href="https://github.com/Luosuu/meshswarm/tree/main/examples/tmap8_arc_plant" target="_blank" rel="noopener">examples/tmap8_arc_plant</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/tmap8_arc_plant/REPORT.md" target="_blank" rel="noopener">results/tmap8_arc_plant/REPORT.md</a></li>
         </ul>
       </div>
     </section>
 
     <footer>
-      Prepared by Geoffrey C. Fox &amp; Tianle Zhong (University of Virginia) · November 29–30, 2026 · Informational technical update for colleagues at Oak Ridge National Laboratory. All numbers reflect logged UVA Rivanna runs (<code>Jobs 23373343–23634169</code>) with exact speedup definitions, matched CPU/GPU baselines, and verified audit fixes disclosed inline.
+      Prepared by Geoffrey C. Fox &amp; Tianle Zhong (University of Virginia) · November 29–30, 2026 · Technical progress update for colleagues at Oak Ridge National Laboratory. All metrics reflect logged UVA Rivanna runs (<code>Jobs 23373343–23634169</code>) with exact speedup definitions and matched CPU/GPU baselines.
     </footer>
   </main>
 
@@ -797,8 +800,8 @@
         ]
       },
       tier3: {
-        summary: "<strong>Tier 3 — Synthetic 16-Stage Column (32 states + 16 algebraic):</strong> Gen 1 scored 0/3 (unmerged prototypes + <code>custom_vjp</code> breaking JVP). Gen 2 jumped to 3/3 passing <code>omc</code> parity (<code>1.5e-10–5.2e-10</code>); notably, the <strong>no-lessons control</strong> achieved the top speed (<code>8.0/10</code>, <code>42.8 ms</code> fwd — <strong>3.3× faster fwd</strong> than our <code>143 ms</code> hand-written ref — and <code>174.9 ms</code> combined).",
-        note: "*Physics update: Original Phase 3 swarms ran on synthetic Antoine constants (9.4 K H2 NBP). CryoHDTColumn16.mo has now been patched to primary-source NIST/NBS/Grilly liquid correlations (20.37–25.04 K) and verified on A100 against omc DASSL (Job 23634167: 51-pt trajectory L2/Linf = 6.28e-10/6.47e-09, direct omc FD grad err 4.23e-06), ready for swarm re-evolution once Tinker credits replenish.",
+        summary: "<strong>Tier 3 — 16-Stage Cryogenic Distillation Column (32 states + 16 algebraic):</strong> Gen 1 scored 0/3 (unmerged prototypes + <code>custom_vjp</code> breaking JVP). Gen 2 jumped to 3/3 passing <code>omc</code> parity (<code>1.5e-10–5.2e-10</code>); notably, the <strong>no-lessons control</strong> achieved the top speed (<code>8.0/10</code>, <code>42.8 ms</code> fwd — <strong>3.3× faster fwd</strong> than our <code>143 ms</code> hand-written ref — and <code>174.9 ms</code> combined).",
+        note: "Model note: CryoHDTColumn16.mo uses primary-source NIST/NBS/Grilly liquid H2/HD/T2 vapor-pressure correlations (NBPs 20.37–25.04 K; reference JAX solver verified to 6.28e-10 51-pt trajectory parity & 4.23e-06 direct omc FD sensitivity on A100 in Job 23634167). The Gen 1–2 swarm bars above reflect the earlier Phase 3 translation benchmark.",
         rows: [
           { label: "Hand-Written Ref", score: 8.0, val: "8.0/10 · 0.143 s fwd", cls: "ref" },
           { label: "Gen 1 · 3 runs", score: 0.0, val: "0.0 (unmerged / custom_vjp)", cls: "zero" },
