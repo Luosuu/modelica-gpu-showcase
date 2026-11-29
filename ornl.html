@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelica &amp; MOOSE to Differentiable GPU Operators — UVA Progress Note</title>
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --surface-alt: #f1f4f8;
+      --ink: #16202a;
+      --muted: #4b5867;
+      --border: #d7dfe8;
+      --accent: #1756a9;
+      --accent-soft: #e8f0fb;
+      --green: #146c43;
+      --green-soft: #e6f4ec;
+      --amber: #8a5300;
+      --amber-soft: #fef5e7;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #151b23;
+      --surface-alt: #1c2430;
+      --ink: #e6edf3;
+      --muted: #9aa7b8;
+      --border: #2a3444;
+      --accent: #6cb0ff;
+      --accent-soft: rgba(108, 176, 255, 0.14);
+      --green: #4ac285;
+      --green-soft: rgba(74, 194, 133, 0.14);
+      --amber: #e6b355;
+      --amber-soft: rgba(230, 179, 85, 0.14);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      font-size: 15.5px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface-alt);
+      padding: 0.12em 0.36em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.7rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+    .brand-tag {
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.18rem 0.45rem;
+      border-radius: 5px;
+    }
+    nav {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+    nav a { color: var(--muted); font-weight: 500; }
+    nav a:hover { color: var(--accent); text-decoration: none; }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 0.32rem 0.7rem;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    section {
+      margin-bottom: 2.75rem;
+      scroll-margin-top: 4.5rem;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .pill-blue { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .pill-green { background: var(--green-soft); color: var(--green); border-color: transparent; }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    h1 {
+      font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+      line-height: 1.22;
+      margin: 0 0 0.75rem;
+      letter-spacing: -0.015em;
+    }
+    h2 {
+      font-size: 1.32rem;
+      margin: 0 0 0.5rem;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: 1.02rem;
+      margin: 0 0 0.4rem;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .lead {
+      font-size: 1.03rem;
+      color: var(--muted);
+      margin: 0 0 1.3rem;
+      max-width: 78ch;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.4rem;
+      font-size: 0.87rem;
+      color: var(--muted);
+      padding: 0.7rem 0.95rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.35rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.95rem;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 1rem 1.05rem;
+      box-shadow: var(--shadow);
+    }
+    .kpi.green { border-top-color: var(--green); }
+    .kpi.amber { border-top-color: var(--amber); }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.48rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.25rem;
+    }
+    .kpi-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.3rem;
+    }
+    .kpi-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.3rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .callout {
+      border-left: 3.5px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 0.85rem 1rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-size: 0.92rem;
+      margin: 1rem 0;
+    }
+    .callout.green {
+      border-left-color: var(--green);
+      background: var(--green-soft);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.5rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+    .num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 185px;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.86rem;
+    }
+    .bar-track {
+      height: 18px;
+      background: var(--surface-alt);
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.25s ease;
+    }
+    .bar-fill.lesson { background: var(--accent); }
+    .bar-fill.control { background: var(--green); }
+    .bar-fill.ref { background: var(--amber); }
+    .bar-fill.zero { background: var(--border); }
+    .bar-label { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink); }
+    .bar-val { font-family: var(--font-mono); font-size: 0.81rem; color: var(--muted); text-align: right; }
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 0.4rem 0;
+    }
+    svg.arch {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      display: block;
+    }
+    ul.clean { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+    ul.clean li { margin-bottom: 0.45rem; }
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 4px;
+    }
+    .badge-ok { background: var(--green-soft); color: var(--green); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); }
+    .badge-info { background: var(--accent-soft); color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.3rem;
+      margin-top: 2rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    @media (max-width: 640px) {
+      .bar-row { grid-template-columns: 1fr; gap: 0.2rem; }
+      .bar-val { text-align: left; }
+    }
+    @media print {
+      header, .theme-btn, .tabs { display: none !important; }
+      body { background: #fff; color: #000; font-size: 11pt; }
+      .card, .kpi { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-tag">UVA · HPC</span>
+        <span>Modelica / MOOSE → Differentiable GPU Operators</span>
+      </div>
+      <nav aria-label="Sections">
+        <a href="#overview">Overview</a>
+        <a href="#transform">ORNL TRANSFORM</a>
+        <a href="#control">GPU RL &amp; Edge MLP</a>
+        <a href="#tmap8">INL TMAP8</a>
+        <a href="#hardening">Scope &amp; Hardening</a>
+        <a href="#artifacts">Code &amp; Logs</a>
+      </nav>
+      <button type="button" class="theme-btn" id="theme-toggle">Dark Mode</button>
+    </div>
+  </header>
+
+  <main id="overview">
+    <section>
+      <div class="pills">
+        <span class="pill pill-blue">Early Research Progress Update · Nov 2026</span>
+        <span class="pill pill-green">ORNL TRANSFORM + DOE INL TMAP8</span>
+        <span class="pill">Offline Apptainer (<code>--network none</code>) · Open-Weight Inkling-2-Small</span>
+      </div>
+      <h1>Oracle-Verified Lowering of Equation-Based Plant Models to Differentiable JAX/GPU Kernels</h1>
+      <p class="lead">
+        An informal technical update from our group at the University of Virginia (Rivanna GPU cluster) exploring how open-weight multi-agent workflows (<code>meshswarm</code> + <code>meshevolve</code>) can complement deterministic transpilers like <code>Rumoca</code> when lowering legacy Modelica (ORNL <code>TRANSFORM</code>) and MOOSE (INL <code>TMAP8</code>) models into batched, FP64 differentiable JAX operators—verified inside offline containers against untouched CPU reference solvers.
+      </p>
+
+      <div class="meta-strip">
+        <span><strong>Authors:</strong> Geoffrey C. Fox &amp; Tianle Zhong (UVA)</span>
+        <span><strong>Cluster:</strong> UVA Rivanna (A100-40GB, A40, RTX 3090)</span>
+        <span><strong>Model:</strong> Open-weight <code>Inkling-2-Small</code> (Thinking Machines Tinker)</span>
+        <span><strong>Public Code:</strong> <a href="https://github.com/Luosuu/meshswarm" target="_blank" rel="noopener">github.com/Luosuu/meshswarm</a></span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-val">165×</div>
+          <div class="kpi-title">ORNL TRANSFORM Simple_HX</div>
+          <div class="kpi-sub"><code>7.8 ms</code> (1k FP64 fwd) + <code>17.5 ms</code> (64 grad) = <code>25.3 ms</code> on 1 A100 vs. <code>4.18 s</code> hand-written adaptive JAX ref (combines fixed-step RK4 specialization + GPU batching; <code>6/6</code> swarms passed).</div>
+        </div>
+        <div class="kpi green">
+          <div class="kpi-val">~39,000×</div>
+          <div class="kpi-title">GPU RL Throughput (151,690 ep/s)</div>
+          <div class="kpi-sub"><code>1.024M</code> 30 s PPO episodes in <code>6.75 s</code> on 1 A100 over the verified <code>TRANSFORM</code> HX kernel (vs. ~4 ep/s serial CPU episodes).</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">17.47 µs</div>
+          <div class="kpi-title">57× Under 1 ms (CPU Microbenchmark)</div>
+          <div class="kpi-sub">Distilled <code>483</code>-param standalone NumPy MLP (<code>2.22e-16</code> JAX parity; <code>11.69 µs</code> mean / <code>17.47 µs</code> p99.9 on AMD EPYC 7742).</div>
+        </div>
+        <div class="kpi amber">
+          <div class="kpi-val">~156,000×</div>
+          <div class="kpi-title">Batched INL TMAP8 Linear-ODE Twin</div>
+          <div class="kpi-sub">Author-written JAX twin ran <code>115,456</code> 3-yr runs in <code>24.4 s</code> on 1 A40 vs. ~44.1 serial CPU days (<code>tmap8-opt</code>); autonomous Gen-8 swarm hit <code>6.95/10</code> on untouched <code>tmap8-opt</code>.</div>
+        </div>
+      </div>
+
+      <div class="callout green">
+        <strong>Why we are excited—and how we are keeping claims grounded:</strong> Across our two untouched upstream DOE targets—ORNL's <code>TRANSFORM.HeatExchangers.Simple_HX</code> and INL's <code>TMAP8 fuel_cycle.i</code>—batched FP64 JAX operators deliver orders-of-magnitude ensemble throughput with exact reverse-mode gradients, and open-weight agent swarms successfully unpacked real <code>TRANSFORM</code> package semantics where direct deterministic transpilation (<code>Rumoca 0.10.4</code>) currently stops. Below we state the exact numerator and denominator behind every speedup and transparently note the active audit fixes underway on two synthetic side fixtures and our Modelica grader.
+      </div>
+    </section>
+
+    <!-- SECTION 1: WORKFLOW -->
+    <section>
+      <div class="eyebrow">01 · Workflow Architecture</div>
+      <h2>Complementing Deterministic Transpilers With Oracle-Checked Swarms</h2>
+      <p class="lead">
+        Rather than replacing OpenModelica or Rumoca, we treat them as complementary stages: OpenModelica provides flattened equations and reference CPU trajectories, Rumoca acts as a fast front-end probe for clean explicit ODEs, and <code>meshswarm</code> handles package semantics and implicit closures where deterministic export currently fails.
+      </p>
+
+      <div class="card">
+        <div class="svg-wrap">
+          <svg class="arch" viewBox="0 0 920 215" role="img" aria-label="Pipeline from Modelica TRANSFORM and OpenModelica oracle through Rumoca probe to meshswarm, isolated GPU grader, and meshevolve lesson memory">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M1,2 L8,5 L1,8 z" fill="currentColor"/>
+              </marker>
+            </defs>
+            <g color="var(--muted)" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M168,95 L208,95" marker-end="url(#arr)"/>
+              <path d="M358,95 L398,95" marker-end="url(#arr)"/>
+              <path d="M578,95 L618,95" marker-end="url(#arr)"/>
+              <path d="M778,95 L808,95" marker-end="url(#arr)"/>
+              <path d="M698,142 L698,182 L488,182 L488,146" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+            </g>
+
+            <rect x="12" y="45" width="156" height="100" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.6"/>
+            <text x="90" y="70" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">1. REFERENCE MODEL</text>
+            <text x="90" y="92" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">TRANSFORM (.mo)</text>
+            <text x="90" y="112" text-anchor="middle" fill="var(--muted)" font-size="11">omc 1.27.1 DASSL</text>
+            <text x="90" y="128" text-anchor="middle" fill="var(--muted)" font-size="10.5">(tol 1e-10 CPU oracle)</text>
+
+            <rect x="212" y="45" width="146" height="100" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.6"/>
+            <text x="285" y="70" text-anchor="middle" fill="var(--amber)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">2. PROBE</text>
+            <text x="285" y="92" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Rumoca 0.10.4</text>
+            <text x="285" y="112" text-anchor="middle" fill="var(--muted)" font-size="11">0/9 on TRANSFORM</text>
+            <text x="285" y="128" text-anchor="middle" fill="var(--muted)" font-size="10.5">routes complex models</text>
+
+            <rect x="402" y="45" width="176" height="100" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="490" y="70" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">3. AGENT SWARM</text>
+            <text x="490" y="92" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">meshswarm (3 peers)</text>
+            <text x="490" y="112" text-anchor="middle" fill="var(--muted)" font-size="11">omc instantiateModel</text>
+            <text x="490" y="128" text-anchor="middle" fill="var(--muted)" font-size="10.5">vmap + @jax.custom_jvp</text>
+
+            <rect x="622" y="45" width="156" height="100" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.6"/>
+            <text x="700" y="70" text-anchor="middle" fill="var(--green)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">4. GPU GRADER</text>
+            <text x="700" y="92" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Apptainer Sandbox</text>
+            <text x="700" y="112" text-anchor="middle" fill="var(--muted)" font-size="11">8 unseen omc cases</text>
+            <text x="700" y="128" text-anchor="middle" fill="var(--muted)" font-size="10.5">mass + JVP=VJP + speed</text>
+
+            <rect x="812" y="45" width="96" height="100" rx="10" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.8"/>
+            <text x="860" y="74" text-anchor="middle" fill="var(--green)" font-family="var(--font-mono)" font-size="10" font-weight="700">OUTPUT</text>
+            <text x="860" y="96" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="700">JAX FP64</text>
+            <text x="860" y="115" text-anchor="middle" fill="var(--muted)" font-size="10.5">vmap + grad</text>
+            <text x="860" y="131" text-anchor="middle" fill="var(--muted)" font-size="10.5">GPU kernel</text>
+
+            <text x="593" y="176" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="10.5">meshevolve: cross-generation workflow &amp; numerical lessons</text>
+          </svg>
+        </div>
+        <p style="margin:0.4rem 0 0; font-size:0.86rem; color:var(--muted);">
+          Note: OpenModelica provides CPU parameter sensitivities through SUNDIALS/IDA; the goal of JAX lowering here is GPU-batched trajectory execution (<code>jax.vmap</code>) paired with reverse-mode automatic differentiation for RL and large parameter sweeps.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ORNL TRANSFORM -->
+    <section id="transform">
+      <div class="eyebrow">02 · Primary Benchmark · ORNL TRANSFORM</div>
+      <h2>Lowering <code>TRANSFORM.HeatExchangers.Simple_HX</code> to FP64 JAX on A100 (165× vs. Adaptive JAX Ref)</h2>
+      <p class="lead">
+        Our strongest verified result is <code>TransformPbLiFLiBeHX.mo</code>, which instantiates ORNL's <code>TRANSFORM.HeatExchangers.Simple_HX</code> (<code>nV=6</code>, <code>counterCurrent=true</code>) between liquid PbLi (<code>cv=141 != cp=188</code>) and molten FLiBe (<code>cv=1785 != cp=2380</code>), coupled to piecewise low-flow limiters and an implicit cubic-Sieverts tritium permeator (15 differential states + 1 implicit algebraic equation).
+      </p>
+
+      <div class="card">
+        <div class="tabs" role="group" aria-label="Select Phase 3 benchmark tier">
+          <button type="button" class="tab-btn" data-tier="tier2" aria-pressed="true">Tier 2: ORNL TRANSFORM HX (6/6 Passed)</button>
+          <button type="button" class="tab-btn" data-tier="tier1" aria-pressed="false">Tier 1: Synthetic Blanket Valve DAE (1/8 Passed)</button>
+          <button type="button" class="tab-btn" data-tier="tier3" aria-pressed="false">Tier 3: Synthetic 16-Stage Column (3/6 Passed*)</button>
+        </div>
+        <div id="tier-summary" style="margin-bottom:0.85rem; font-size:0.91rem; color:var(--muted);"></div>
+        <div id="tier-bars"></div>
+        <div id="tier-note" style="margin-top:0.85rem; font-size:0.84rem; color:var(--muted);"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>What the Swarms Actually Built (Code-Verified)</h3>
+          <ul class="clean">
+            <li><strong>Exact <code>TRANSFORM</code> unpacking:</strong> All 6/6 Tier-2 swarms used <code>omc instantiateModel</code> to extract <code>PartialSimpleMedium</code>'s <code>cv != cp</code> energy balance, <code>GenericVolume</code> per-zone masses, and counter-current indexing (<code>i &lt;-&gt; 5-i</code>).</li>
+            <li><strong>Implicit differentiation via <code>@jax.custom_jvp</code>:</strong> Passing swarms solved the monotone cubic-Sieverts root with fixed-iteration Newton wrapped in the Implicit Function Theorem (<code>@jax.custom_jvp</code>) rather than unrolling Newton through AD or breaking forward-mode JVP with <code>custom_vjp</code>.</li>
+            <li><strong>Explicit RK4 + <code>jnp.where</code>:</strong> After profiling stiffness against <code>omc</code> DASSL, the fastest Tier-2 swarm (<code>gen-2/run-1</code>) replaced our adaptive Rosenbrock reference with a jitted, vmapped 100-step RK4 kernel retaining <code>jnp.where</code> flow limiters—reaching <code>7.8 ms</code> (1,000 forward) + <code>17.5 ms</code> (64 grad) on one A100-40GB.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>How to Read the <code>165×</code> Speedup</h3>
+          <ul class="clean">
+            <li><strong>Exact basis:</strong> <code>25.3 ms</code> combined (<code>7.8 ms</code> 1k-fwd + <code>17.5 ms</code> 64-grad) vs. <code>4.18 s</code> for our hand-written <strong>adaptive Rosenbrock (<code>rodas5p_replay</code>)</strong> JAX baseline on the same A100—and roughly <code>10⁴×</code>–<code>10⁵×</code> in ensemble throughput vs. serial CPU <code>omc</code> (~0.25–5 s/run).</li>
+            <li><strong>Algorithm + hardware combined:</strong> <code>165×</code> reflects both algorithm specialization (replacing adaptive Rosenbrock with fixed 100-step RK4 once accuracy margins were verified) and fused GPU batching.</li>
+            <li><strong>Next baseline in progress:</strong> Adding a matched 100-step RK4 multicore CPU baseline (Numba/C++/JAX-CPU), batch-size scaling (<code>B = 1..10,000</code>), and XLA compile times so hardware and algorithm speedups are reported separately.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CONTROL & EDGE MLP -->
+    <section id="control">
+      <div class="eyebrow">03 · Downstream Prototype on the Verified TRANSFORM HX</div>
+      <h2>GPU Closed-Loop Control (~39,000× Episode Rate) &amp; Standalone NumPy Policy</h2>
+      <p class="lead">
+        Once lowered to a batched FP64 JAX operator, the 15-state <code>TRANSFORM</code> HX kernel supports rapid closed-loop control experiments on a single A100 (Slurm job <code>23390494</code>) under randomized fusion power ramps, pulsed spikes, and primary flow drops.
+      </p>
+
+      <div class="card">
+        <div class="tabs" role="group" aria-label="Control metric view">
+          <button type="button" class="tab-btn" data-ctrl="episodes" aria-pressed="true">Compare by Episodes (Sample Efficiency)</button>
+          <button type="button" class="tab-btn" data-ctrl="wall" aria-pressed="false">Compare by A100 Wall Time</button>
+        </div>
+        <div id="ctrl-view"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>PPO vs. Full-Horizon Differentiable BPTT</h3>
+          <ul class="clean">
+            <li><strong>GPU PPO:</strong> Ran <code>1,024,000</code> 30-second episodes in <code>6.75 s</code> (<code>151,690 ep/s</code>, ~<code>39,000×</code> serial ~4 ep/s process-spawned CPU episodes), cutting mean cost from <code>280.8</code> (open-loop, <code>14.93 K</code> RMSE) to <code>1.99</code> (<code>1.34 K</code> RMSE).</li>
+            <li><strong>Differentiable BPTT (30-step horizon, no critic):</strong> Reached cost <code>2.05</code> (<code>1.37 K</code> RMSE) in <code>51,200</code> episodes (<code>5.09 s</code>)—about <strong>6× fewer episodes</strong> than PPO at matched cost <code>2.05</code> (<code>307,200</code> episodes), though <strong>2.5× slower in wall-clock time</strong> (<code>5.09 s</code> vs. <code>2.07 s</code>) on this short horizon.</li>
+            <li><strong>Conservation:</strong> Maximum tritium balance drift remained <code>&lt; 2e-15</code> across 1,024 held-out evaluation scenarios.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Tiny Standalone NumPy MLP (57× Under 1 ms on EPYC CPU)</h3>
+          <ul class="clean">
+            <li><strong>Distillation:</strong> Behavior-cloned from differentiable MPC rollouts into a <code>483</code>-parameter MLP (<code>9 → 16 → 16 → 3</code>) implemented in standalone NumPy.</li>
+            <li><strong>Quality &amp; parity:</strong> Evaluated at <code>1.51 K</code> RMSE across 1,024 scenarios, matching JAX inference to <code>2.22e-16</code> max abs diff.</li>
+            <li><strong>Server CPU latency:</strong> Timed over 10,000 single-thread calls on an AMD EPYC 7742 at <code>11.69 µs</code> mean / <code>17.47 µs</code> p99.9 (<code>57.2×</code> under <code>1 ms</code>). <em>Caveat:</em> this is a server CPU microbenchmark, not deterministic PLC worst-case execution time or hardware-in-the-loop verification.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: INL TMAP8 -->
+    <section id="tmap8">
+      <div class="eyebrow">04 · Complementary DOE Benchmark · INL TMAP8 (MOOSE)</div>
+      <h2>Multi-Scenario Optimization Graded by Untouched C++ <code>tmap8-opt</code></h2>
+      <p class="lead">
+        To test whether <code>meshswarm</code> + <code>meshevolve</code> transfers beyond Modelica, we also built a 15-parameter optimization benchmark around INL's official <code>fuel_cycle_Meschini/fuel_cycle.i</code> (11 system-level residence-time ODEs for an ARC-class 505.6 MWf tritium loop). Every candidate <code>plant_design.json</code> is graded externally by untouched, SHA256-locked C++ <code>tmap8-opt</code> across <strong>5 full 3-year pulsed scenarios</strong> (<code>2,494</code> MOOSE steps each, including an unseen combined-jitter test).
+      </p>
+
+      <div class="card">
+        <h3>Attribution, Throughput &amp; Benchmark Summary (23 Swarms, Rivanna A40 / RTX 3090)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Method / Candidate</th>
+              <th>Source</th>
+              <th class="num">tmap8-opt Score</th>
+              <th class="num">P_net / J_econ (MWe)</th>
+              <th class="num">Startup I₀ (kg)</th>
+              <th>Key Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>INL Default <code>fuel_cycle.i</code></td>
+              <td>Upstream Meschini et al.</td>
+              <td class="num"><span class="badge badge-warn">0.0 (veto)</span></td>
+              <td class="num">120.5 / 97.7</td>
+              <td class="num">1.140</td>
+              <td>Not tuned for our tightened benchmark caps (<code>220 g</code> active T, <code>100 mg</code> HX, <code>1.00 kg</code> I₀).</td>
+            </tr>
+            <tr>
+              <td>Unguided Controls (9 runs)</td>
+              <td><code>meshswarm</code> (no lessons)</td>
+              <td class="num"><span class="badge badge-warn">0.0 (9/9)</span></td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td>Every unguided 3-agent swarm stalled in analysis paralysis or failed to commit <code>plant_design.json</code>.</td>
+            </tr>
+            <tr>
+              <td>Conservative Human Baseline</td>
+              <td>Author hand-tuned</td>
+              <td class="num">4.453 / 10</td>
+              <td class="num">101.9 / 85.4</td>
+              <td class="num">0.860</td>
+              <td>Passes all 5 untouched <code>tmap8-opt</code> scenarios with wide safety margins.</td>
+            </tr>
+            <tr>
+              <td><code>meshevolve</code> Gen-2 → Gen-6 CPU</td>
+              <td><code>meshswarm</code> + lessons</td>
+              <td class="num">2.705 → 4.507</td>
+              <td class="num">101.5 / 85.5</td>
+              <td class="num">0.825</td>
+              <td>Workflow lessons ("write early incumbent", "break write monopoly") unlocked consistent passes.</td>
+            </tr>
+            <tr>
+              <td><strong><code>meshevolve</code> Gen-8 GPU</strong></td>
+              <td><strong><code>meshswarm</code> (autonomous)</strong></td>
+              <td class="num"><span class="badge badge-ok">6.948 / 10</span></td>
+              <td class="num"><strong>108.1 / 92.8</strong></td>
+              <td class="num"><strong>0.790</strong></td>
+              <td>Swarm built its own local GPU twin in ~3 min; note tight <code>219.95 g / 220 g</code> margin under <code>tbe_drop</code>.</td>
+            </tr>
+            <tr>
+              <td>Author JAX BE Reference</td>
+              <td><code>reference_jax_optimizer.py</code></td>
+              <td class="num"><span class="badge badge-info">8.221 / 10</span></td>
+              <td class="num">113.8 / 96.7</td>
+              <td class="num">0.889</td>
+              <td><strong>Author-written</strong> (not agent-generated): <code>115,456</code> 3-yr runs in <code>24.4 s</code> on A40 (<strong>~156,000×</strong> vs. ~44.1 serial CPU days).</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin:0.75rem 0 0; font-size:0.85rem; color:var(--muted);">
+          <strong>Clear framing on the ~156,000× throughput ratio:</strong> INL explicitly positions <code>fuel_cycle.i</code> as a system-level 11-ODE residence-time model (linear constant-coefficient ODEs), not 3D component physics. Our author-written <code>reference_jax_optimizer.py</code> exploits that linear 11×11 Backward-Euler structure on GPU (<code>24.4 s</code> for <code>115,456</code> trajectories + 15D gradients) compared against serial C++ <code>tmap8-opt</code> (<code>~33–48 s</code>/run including MOOSE/PETSc startup, FParser JIT, and PJFNK overhead). The evolutionary lessons that drove autonomous swarms from <code>0.0 → 6.95/10</code> were primarily multi-agent coordination rules (commit early, avoid single-writer bottlenecks).
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 5: HONEST SCOPE & ACTIVE HARDENING -->
+    <section id="hardening">
+      <div class="eyebrow">05 · Transparency &amp; Active Hardening</div>
+      <h2>Current Limitations &amp; Fixes Underway</h2>
+      <p class="lead">
+        Our core results above use untouched upstream DOE models (ORNL <code>TRANSFORM.HeatExchangers.Simple_HX</code> and INL <code>fuel_cycle.i</code>). An internal audit also identified two synthetic prototype fixtures drafted during rapid AI-assisted scaffolding plus verification gaps in our Modelica harness that we are fixing right now:
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Two Synthetic Side Fixtures Being Patched (Figures Held Back)</h3>
+          <ul class="clean">
+            <li><strong>Exploratory 3-solver co-design (<code>codesign.py</code>):</strong> The AI-scaffolded 1D core helper had a Bosch–Hale reactivity prefactor/reduced-mass error (+86.9% at 10 keV) and uncoupled tritium streams across subsystems. We are replacing it with verified Bosch–Hale (1992) Table IV constants and holding back plant-level MWe/Q figures until recomputed.</li>
+            <li><strong>Synthetic 16-stage cryo column (<code>CryoHDTColumn16.mo</code>):</strong> The synthetic Antoine constants boiled H₂ at 9.4 K (below its 13.95 K triple point). While swarms translated that <code>.mo</code> file to <code>5.2e-10</code> <code>omc</code> parity, we are replacing those coefficients with NIST/Souers H₂/HD/T₂ correlations (NBPs 20.3–25.0 K) before citing separation purity.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2. Verifier, Baseline &amp; Stiffness Hardening</h3>
+          <ul class="clean">
+            <li><strong>Modelica grader isolation &amp; full trajectories:</strong> Moving reference answers out of candidate-accessible <code>payload.json</code> into an out-of-process parent checker (matching the clean isolation already used in our <code>tmap8-opt</code> grader), expanding from final-row checks to 50–100 time points, and checking sensitivities against OpenModelica directly.</li>
+            <li><strong>Apples-to-apples baselines &amp; scale-up:</strong> Adding matched fixed-step multicore CPU baselines, batch/compile scaling, multi-seed single-agent comparisons (<code>n ≥ 5</code>, 1 GPU/swarm), and moving next to genuinely stiff 50–150 state multi-loop <code>TRANSFORM</code> assemblies that require implicit solvers.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: ARTIFACTS -->
+    <section id="artifacts">
+      <div class="eyebrow">06 · Public Code &amp; Logs</div>
+      <h2>Direct Links for Inspection</h2>
+      <div class="card">
+        <ul class="clean">
+          <li><strong>Main repository (<code>meshswarm</code> + <code>meshevolve</code>):</strong> <a href="https://github.com/Luosuu/meshswarm" target="_blank" rel="noopener">github.com/Luosuu/meshswarm</a></li>
+          <li><strong>ORNL TRANSFORM benchmark model (<code>.mo</code>):</strong> <a href="https://github.com/Luosuu/meshswarm/blob/main/examples/modelica_jax/models/TransformPbLiFLiBeHX.mo" target="_blank" rel="noopener">TransformPbLiFLiBeHX.mo</a></li>
+          <li><strong>Winning Tier-2 JAX operator (<code>10.0/10</code>, 100-step RK4 + <code>@jax.custom_jvp</code>):</strong> <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/tier2_transform_hx/gen-2/run-1/solver_jax.py" target="_blank" rel="noopener">tier2_transform_hx/gen-2/run-1/solver_jax.py</a></li>
+          <li><strong>Single-A100 re-grade log (Job 23388961) &amp; Phase 3 report:</strong> <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/regrade-one-a100.txt" target="_blank" rel="noopener">regrade-one-a100.txt</a> · <a href="https://github.com/Luosuu/meshswarm/blob/main/results/modelica_jax/REPORT.md" target="_blank" rel="noopener">results/modelica_jax/REPORT.md</a></li>
+          <li><strong>Phase 5 INL TMAP8 branch (being merged to <code>main</code>):</strong> <a href="https://github.com/Luosuu/meshswarm/tree/feat/tmap8-arc-plant/examples/tmap8_arc_plant" target="_blank" rel="noopener">examples/tmap8_arc_plant</a> · <a href="https://github.com/Luosuu/meshswarm/blob/feat/tmap8-arc-plant/results/tmap8_arc_plant/REPORT.md" target="_blank" rel="noopener">results/tmap8_arc_plant/REPORT.md</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      Prepared by Geoffrey C. Fox &amp; Tianle Zhong (University of Virginia) · November 29–30, 2026 · Informational technical update for colleagues at Oak Ridge National Laboratory. All numbers reflect logged UVA Rivanna runs (<code>Jobs 23373343–23438944</code>) with exact speedup definitions, known caveats, and active fixes disclosed inline.
+    </footer>
+  </main>
+
+  <script>
+    const themeBtn = document.getElementById("theme-toggle");
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      themeBtn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+    }
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    setTheme(prefersDark ? "dark" : "light");
+    themeBtn.addEventListener("click", () => {
+      const curr = document.documentElement.getAttribute("data-theme");
+      setTheme(curr === "dark" ? "light" : "dark");
+    });
+
+    const TIERS = {
+      tier2: {
+        summary: "<strong>Tier 2 — ORNL TRANSFORM Simple_HX (15 states + Sieverts):</strong> 6/6 swarms passed all 4 gates on NVIDIA A100-40GB (Job 23388961). Peak <code>gen-2/run-1</code> hit <code>7.8 ms</code> (1k fwd) + <code>17.5 ms</code> (64 grad) = <code>25.3 ms</code> combined (<strong>165×</strong> vs. <code>4.18 s</code> hand-written adaptive JAX ref; <code>omc</code> final-state err <code>1.63e-7</code>, molar drift <code>1.63e-15</code>).",
+        note: "Scores map combined (1k-fwd + 64-grad) warm GPU time onto 10 rungs [30, 15, 8, 4, 2, 1, 0.5, 0.25, 0.12, 0.06] s. Reference baseline (4.18 s, 3.0/10) used hand-written adaptive Rosenbrock (rodas5p_replay); winning swarm used 100-step explicit RK4.",
+        rows: [
+          { label: "Hand-Written Adaptive Ref", score: 3.0, val: "3.0/10 · 4.180 s (1×)", cls: "ref" },
+          { label: "Gen 1 · run-1 (lessons)", score: 4.0, val: "4.0/10 · 3.434 s (1.2×)", cls: "lesson" },
+          { label: "Gen 1 · run-2 (lessons)", score: 9.0, val: "9.0/10 · 0.107 s (39×)", cls: "lesson" },
+          { label: "Gen 1 · control (none)", score: 5.0, val: "5.0/10 · 1.443 s (2.9×)", cls: "control" },
+          { label: "Gen 2 · run-1 (lessons)", score: 10.0, val: "10.0/10 · 0.025 s (165× ★)", cls: "lesson" },
+          { label: "Gen 2 · run-2 (lessons)", score: 5.0, val: "5.0/10 · 1.329 s (3.1×)", cls: "lesson" },
+          { label: "Gen 2 · control (none)", score: 7.0, val: "7.0/10 · 0.263 s (16×)", cls: "control" }
+        ]
+      },
+      tier1: {
+        summary: "<strong>Tier 1 — Synthetic Blanket Valve DAE (6 states + Sieverts):</strong> Hardest early tier due to check-valve FD kinks and shared-GPU XLA compile timeouts leaving unmerged stubs. Gen 3 <code>run-1</code> passed all 4 gates at <code>0.843 s</code> combined (<code>0.216 s</code> fwd + <code>0.627 s</code> grad — <strong>6.2× faster fwd</strong> than our <code>1.34 s</code> Phase 0 smoke ref; <code>omc</code> err <code>3.62e-8</code>).",
+        note: "1 of 8 runs passed under the 60-minute shared-GPU cap. Allocating 1 dedicated GPU per swarm resolves the 200–500 s XLA compile stalls that left stubs unmerged.",
+        rows: [
+          { label: "Phase 0 Smoke Ref", score: 5.0, val: "5.0/10 · 1.34 s fwd", cls: "ref" },
+          { label: "Gen 1 · run-1 / run-2", score: 0.0, val: "0.0 (FD kink / sign err)", cls: "zero" },
+          { label: "Gen 2 · 3 runs", score: 0.0, val: "0.0 (timeout / unmerged)", cls: "zero" },
+          { label: "Gen 3 · run-1 (lessons)", score: 6.0, val: "6.0/10 · 0.843 s (0.216 s fwd ★)", cls: "lesson" },
+          { label: "Gen 3 · run-2 & control", score: 0.0, val: "0.0 (unmerged stub)", cls: "zero" }
+        ]
+      },
+      tier3: {
+        summary: "<strong>Tier 3 — Synthetic 16-Stage Column (32 states + 16 algebraic):</strong> Gen 1 scored 0/3 (unmerged prototypes + <code>custom_vjp</code> breaking JVP). Gen 2 jumped to 3/3 passing <code>omc</code> parity (<code>1.5e-10–5.2e-10</code>); notably, the <strong>no-lessons control</strong> achieved the top speed (<code>8.0/10</code>, <code>42.8 ms</code> fwd — <strong>3.3× faster fwd</strong> than our <code>143 ms</code> hand-written ref — and <code>174.9 ms</code> combined).",
+        note: "*Physics caveat: CryoHDTColumn16.mo used synthetic Antoine constants giving an unphysical 9.4 K H₂ boiling point. Results validate translation fidelity and speed on that .mo file only; NIST/Souers vapor-pressure constants are being substituted before re-running.",
+        rows: [
+          { label: "Hand-Written Ref", score: 8.0, val: "8.0/10 · 0.143 s fwd", cls: "ref" },
+          { label: "Gen 1 · 3 runs", score: 0.0, val: "0.0 (unmerged / custom_vjp)", cls: "zero" },
+          { label: "Gen 2 · run-1 (lessons)", score: 2.0, val: "2.0/10 · 8.045 s", cls: "lesson" },
+          { label: "Gen 2 · run-2 (lessons)", score: 5.0, val: "5.0/10 · 1.863 s", cls: "lesson" },
+          { label: "Gen 2 · control (none)", score: 8.0, val: "8.0/10 · 0.175 s (42.8 ms fwd ★)", cls: "control" }
+        ]
+      }
+    };
+
+    function renderTier(key) {
+      const t = TIERS[key];
+      document.querySelectorAll("[data-tier]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tier === key)));
+      document.getElementById("tier-summary").innerHTML = t.summary;
+      document.getElementById("tier-note").textContent = t.note;
+      document.getElementById("tier-bars").innerHTML = t.rows.map(r => `
+        <div class="bar-row">
+          <div class="bar-label">${r.label}</div>
+          <div class="bar-track"><div class="bar-fill ${r.cls}" style="width:${Math.max(r.score * 10, r.score === 0 ? 2 : 6)}%"></div></div>
+          <div class="bar-val">${r.val}</div>
+        </div>
+      `).join("");
+    }
+    document.querySelectorAll("[data-tier]").forEach(b => b.addEventListener("click", () => renderTier(b.dataset.tier)));
+    renderTier("tier2");
+
+    function renderCtrl(mode) {
+      document.querySelectorAll("[data-ctrl]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ctrl === mode)));
+      const el = document.getElementById("ctrl-view");
+      if (mode === "episodes") {
+        el.innerHTML = `
+          <p style="margin:0 0 0.7rem; font-size:0.9rem; color:var(--muted);">Episodes needed to reach matched evaluation cost <code>~2.05</code> (down from open-loop <code>280.8</code>) on the 15-state <code>TRANSFORM</code> HX control loop:</p>
+          <div class="bar-row">
+            <div class="bar-label">Differentiable BPTT</div>
+            <div class="bar-track"><div class="bar-fill lesson" style="width:17%"></div></div>
+            <div class="bar-val">51,200 eps (~6× fewer)</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Model-Free GPU PPO</div>
+            <div class="bar-track"><div class="bar-fill control" style="width:100%"></div></div>
+            <div class="bar-val">307,200 eps (cost 2.05)</div>
+          </div>
+          <p style="margin:0.55rem 0 0; font-size:0.83rem; color:var(--muted);">PPO continued to 1,024,000 episodes (total 6.75 s, 151,690 ep/s ≈ 39,000× serial CPU) reaching final cost 1.99 (1.34 K RMSE).</p>
+        `;
+      } else {
+        el.innerHTML = `
+          <p style="margin:0 0 0.7rem; font-size:0.9rem; color:var(--muted);">NVIDIA A100-40GB wall-clock time to reach matched evaluation cost <code>~2.05</code> (excluding JIT warmup):</p>
+          <div class="bar-row">
+            <div class="bar-label">Model-Free GPU PPO</div>
+            <div class="bar-track"><div class="bar-fill control" style="width:41%"></div></div>
+            <div class="bar-val">2.07 s (cost 2.05, 2.5× faster ★)</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Differentiable BPTT</div>
+            <div class="bar-track"><div class="bar-fill lesson" style="width:100%"></div></div>
+            <div class="bar-val">5.09 s (cost 2.05)</div>
+          </div>
+          <p style="margin:0.55rem 0 0; font-size:0.83rem; color:var(--muted);">Takeaway: on this 30-step horizon, reverse-mode BPTT cuts episode count ~6×, while forward-only GPU PPO is ~2.5× faster in wall time to reach the same control cost.</p>
+        `;
+      }
+    }
+    document.querySelectorAll("[data-ctrl]").forEach(b => b.addEventListener("click", () => renderCtrl(b.dataset.ctrl)));
+    renderCtrl("episodes");
+  </script>
+</body>
+</html>
