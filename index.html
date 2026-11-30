@@ -336,7 +336,6 @@
     }
     svg.arch {
       width: 100%;
-      min-width: 680px;
       height: auto;
       display: block;
     }
@@ -510,7 +509,7 @@
       <div class="card">
         <h3>How Our Five-Stage Pipeline Works</h3>
         <div class="svg-wrap">
-          <svg class="arch" viewBox="0 0 920 215" role="img" aria-label="Five-stage workflow: original CPU simulator, quick rule-based probe, our 3-agent coding team, our blind verifier, and verified GPU model, with cross-round lesson feedback">
+          <svg class="arch" viewBox="0 0 920 220" role="img" aria-label="Five-stage workflow: original CPU simulator, quick rule-based probe, our 3-agent coding team, our blind verifier, and verified GPU model, with cross-round lesson feedback">
             <defs>
               <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M1,2 L8,5 L1,8 z" fill="currentColor"/>
@@ -554,7 +553,7 @@
             <text x="860" y="115" text-anchor="middle" fill="var(--muted)" font-size="10.5">64-bit JAX</text>
             <text x="860" y="131" text-anchor="middle" fill="var(--muted)" font-size="10.5">fast + slopes</text>
 
-            <text x="593" y="176" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="10.5">meshevolve: short plain-text engineering lessons guide the next round</text>
+            <text x="593" y="202" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="10.5">meshevolve: short plain-text engineering lessons guide the next round</text>
           </svg>
         </div>
 
@@ -779,16 +778,16 @@
             We linked a 1D burning-plasma core, our verified ORNL heat exchanger (Section 02), and our verified 16-stage distillation column (Section 02) to tune 6 shared plant knobs from the exact same starting point:
           </p>
           <ul class="clean">
-            <li><strong>Blind step-by-step search (standard <code>Powell</code>, no slopes):</strong> Stalls at <strong><code>93.6 MWe</code></strong> after <code>300</code> simulations.</li>
-            <li><strong>Guessing slopes by nudging inputs (finite-difference <code>L-BFGS-B</code>):</strong> Reaches <strong><code>136.0 MWe</code></strong> after <code>301</code> simulations.</li>
-            <li><strong>Exact sensitivities from our GPU models (exact-gradient <code>L-BFGS-B</code>):</strong> Jumps to <strong><code>172.7 MWe</code> in just <code>106</code> simulations</strong>—<strong>+36.7 MWe higher net power in one-third the runs.</strong></li>
+            <li><strong>Blind step-by-step search (standard <code>Powell</code>, no slopes):</strong> Stalls at <strong><code>81.7 MWe</code></strong> after <code>300</code> simulations.</li>
+            <li><strong>Guessing slopes by nudging inputs (finite-difference <code>L-BFGS-B</code>):</strong> Reaches <strong><code>149.7 MWe</code></strong> after <code>308</code> simulations.</li>
+            <li><strong>Exact sensitivities from our GPU models (exact-gradient <code>L-BFGS-B</code>):</strong> Jumps to <strong><code>162.9 MWe</code> in just <code>93</code> simulations</strong>—<strong>+13.2 MWe higher net power than finite-difference search (+81.2 MWe over blind search) in less than one-third the runs.</strong></li>
           </ul>
           <p class="note">
             <em>Current simplification:</em> subsystems share design knobs and thermal load today; routing closed-loop tritium mass streams directly between them is planned next.
           </p>
         </div>
         <div class="card">
-          <h3>Next Steps for ORNL Collaboration</h3>
+          <h3>Our Next Research Steps</h3>
           <ul class="clean">
             <li><strong>Larger, stiffer multi-loop <code>TRANSFORM</code> assemblies:</strong> Scaling from 15–32 variables to 50–150 variable coupled plant loops where ultra-fast and slow dynamics occur together ("stiff" physics), requiring implicit GPU solvers.</li>
             <li><strong>Closed mass streams &amp; safety buffers:</strong> Routing physical tritium mass directly across core, blanket, and distillation units, and requiring explicit <code>≥ 5%</code> safety margins below structural and inventory limits.</li>
