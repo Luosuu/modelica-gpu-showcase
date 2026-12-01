@@ -1,0 +1,54 @@
+TITLE: Leaderless Cross-Team Agent Swarms with Closed-Loop Tinker RL for Verifiable Scientific Discovery
+
+Program: Thinking Machines Lab - Tinker Research Grant (Follow-On Scale-Up; Prior Award: $5,000 Tinker Grant)
+Investigators: Geoffrey C. Fox and Tianle Zhong, University of Virginia
+Duration: 6 Months
+Compute Request: $20,000 Thinking Machines Tinker Credits (UVA Rivanna HPC verification compute contributed as institutional cost-share)
+
+Full Illustrated Proposal (with Figures & Tables): https://luosuu.github.io/modelica-gpu-showcase/tinker-proposal.html
+Prior Results Showcase & CPU/GPU Baselines: https://luosuu.github.io/modelica-gpu-showcase/
+Open-Source Code Repository: https://github.com/Luosuu/meshswarm
+
+OVERVIEW AND CENTRAL HYPOTHESIS
+
+Complex scientific computing problems, from performance-portable GPU kernel modernization to coupled multiphysics plant design, challenge language model agents across three coupled bottlenecks: long-horizon context degradation, multi-disciplinary coordination without a central manager bottleneck, and the inability of frozen weights to retain verified discoveries across tasks. We test the hypothesis that coupling two nested timescales of adaptation -- minute-scale prompt-space organizational learning across decentralized, private-context agent teams (meshevolve) and hour-scale on-policy all-layer low-rank policy optimization on Thinking Machines Tinker (RLVR) -- resolves both zero-reward cold-start exploration and permanent skill compilation more effectively than either mechanism alone.
+
+1. MOTIVATION AND CORE RESEARCH QUESTIONS
+
+First, extending a single agent or running repeated blind Best-of-N retries with frozen weights fails on hard scientific workflows because LLMs struggle to diagnose their own systemic failure modes in-context. On Idaho National Laboratory's 11-subsystem TMAP8 fusion fuel-cycle benchmark, 9 out of 9 unguided multi-hour swarms scored 0.0/10 under the same budget, whereas adding an outside Reviewer (meshevolve) to distill cross-run organizational lessons lifted autonomous swarms to 6.95/10 (108.1 MWe).
+
+Second, we treat multi-agent scaling as a testable hypothesis rather than an assumed law. On compact single-file tasks (such as a 15-state heat exchanger), future stronger open-weight models may solve problems single-shot in one agent faster than a 3-agent swarm; on large multi-file HPC repositories (50-150 state TRANSFORM assemblies, C++/Kokkos/MPI codes), role separation, adversarial verification, and blind simulator gating act as the scaling harness. A primary goal of this grant is measuring the exact single-agent vs. multi-agent crossover across Inkling-2-Mini, Inkling-2-Small, and future stronger open-weight models.
+
+Third, scientific agentic RL faces acute data scarcity: strict multiplicative physics filters require high rollout volume to fill RFT/RL batches, and curated DOE suites (~100 problems) are validation-scale rather than RL-training-scale. We reserve SWE-kokkos-bench (~100 real Kokkos C++/CUDA issues), ORNL TRANSFORM, and INL TMAP8 strictly as an uncontaminated DOE HPC validation suite, while training Tinker LoRA RFT/RL on large open-source verifiable coding corpora plus procedurally varied ODE/DAE/kernel generators with stratified donor selection and per-task loss normalization.
+
+2. ARCHITECTURE AND METHODOLOGY
+
+Our disaggregated stack runs lightweight orchestration (meshswarm, zero-dependency Python) and deterministic compilers/simulators inside zero-egress Apptainer containers on UVA Rivanna so sensitive scientific code never leaves institutional hosts, while all model inference and gradient updates run elastically on Thinking Machines' Tinker GPU plane.
+
+Independent agent teams (Team A Physics Modeling, Team B GPU/Kokkos Engineering, Team C Blind QA) maintain private contexts and separate budgets, collaborating only through an Exchange Board (atomic task claiming), locked shared artifacts, and Liaison routing that bounds O(N^2) chatter while recording the full causal DAG in .mesh/events.jsonl. Strictly append-only per-agent histories achieve 95-98% Tinker KV prefix-cache hit rates (~10x input discount). Verified traces feed asynchronously into Tinker TrainingClient (all-layer LoRA forward_backward and optim_step with live save_weights_for_sampler hot-swap) to compile skills into role-specialized adapters (Physicist, Kernel Engineer, Blind QA). To maximize rollout yield per Tinker credit under strict filtering, we also test an asymmetric Small-to-Mini recipe: Inkling-2-Small as the outside Reviewer/lesson synthesizer paired with Inkling-2-Mini (after a 2-3 swarm baseline smoke test) as the high-volume rollout worker and LoRA distillation target.
+
+3. RESULTS FROM PRIOR $5,000 TINKER RESEARCH GRANT
+
+Under our prior $5,000 Tinker grant, both Tinker LoRA post-training and meshswarm/meshevolve were validated end-to-end across six national-laboratory benchmarks (95-98% Tinker prefix cache hit rate; air-gapped Rivanna verification):
+
+- SWE-kokkos-bench (100 real Kokkos C++/CUDA issues, 80/20 split, Tinker LoRA RFT on Inkling-Small): Lifted pass@1 from 52/100 base to 61.25% (49/80) and pass@4 to 90% (18/20); raising turn caps from 40 to 250 lifted solve rates from ~57% to ~70%. Key RL findings: 9 stratified mixed-difficulty donors beat naive 37-donor pooling (49/80 vs. 42/80), and per-task loss balancing recovered +6 solves after one task absorbed 40% of unweighted loss.
+- DOE INL TMAP8 ARC Plant (untouched C++ MOOSE 11-subsystem fusion deck, 5 pulsed 3-year scenarios, 23 swarms across 8 gens): Monotonic rise 0.0 -> 2.71 -> 4.51 -> 6.95/10 (108.1 MWe, 0.790 kg startup tritium), vs. 9/9 unguided controls = 0.0.
+- ORNL TRANSFORM Modelica-to-GPU (upstream Simple_HX, 20 swarms, Rivanna A100): Achieved 10.0/10 (7.65 ms per 1k runs, 7.85 ms per 10k = 6.6x faster than 16-core EPYC C++, 165x vs. adaptive Rosenbrock JAX ref, 0.0 diff vs. human RK4 GPU), enabling 152,263 ep/s GPU RL and an 18.1 us standalone CPU controller.
+- LLNL LULESH 2.0 (7,300-line C++ OpenMP, 6 swarms): Mean speedup 1.60x -> 1.69x -> 1.88x (peak 1.96x) at 2e-6 energy parity.
+- ECP CoMD (5,000-line C OpenMP, 6 swarms): Mean speedup 1.70x -> 1.76x -> 1.96x (peak 1.99x) at 1e-7 parity.
+- Hardened PRK AMR Stencil (amrx, 6 swarms): Weak swarm rose 6.6x -> 7.8x (peak 7.9x) while per-pair token usage fell 3.5x.
+
+Verified Tinker Checkpoints from Prior Grant:
+- Round-2 mixed9 promoted checkpoint (61.25% pass@1, 90% pass@4): tinker://af2006f2-aac4-54e7-a721-5bf054368403:train:0/sampler_weights/final
+- Round-3 GPU lift and task-balanced checkpoints: tinker://20a2050c-be6f-58ea-b9e4-c8425c3413ba:train:0/sampler_weights/final and tinker://e58acb78-2cf5-5fec-b293-54b24b999ab8:train:0/sampler_weights/final
+
+4. SIX-MONTH EVALUATION PLAN, CONTROLS, AND $20,000 COMPUTE BUDGET
+
+Every phase executes matched-budget 2x2 controlled ablations (n >= 5 seeds on dedicated GPUs) comparing (1) Single-Agent Iterative Retry and Unguided Frozen Swarm baselines, (2) Prompt-Only (meshevolve lessons, frozen weights), (3) RL-Only (Tinker GRPO without Reviewer lessons), and (4) Dual-Level Evolution strictly on held-out DOE validation suites.
+
+- Phase I (Weeks 1-6, $3,000 / 15%): Inkling-2-Mini baseline smoke test (2-3 swarms) and asymmetric Small-to-Mini review; 3-team Exchange Board and Liaison deployment; wire open-source verifiable coding corpora and parametric ODE/DAE/kernel generators. Gate G1: Quantify single-agent vs. 3-team swarm crossover across Mini, Small, and gpt-oss-20b (n >= 5 seeds) and confirm non-zero Mini rollout yield.
+- Phase II (Weeks 7-12, $7,000 / 35%): Connect .mesh/events.jsonl causal harvester and stratified, task-balanced, brevity-aware GRPO into Tinker async forward_backward and save_weights_for_sampler hot-swap (~6B cached prefill, ~3.5B sample, ~2.2B training tokens). Gate G2: RL-updated Tinker LoRAs strictly beat frozen base models on unseen held-out tasks with zero anti-cheat regressions.
+- Phase III (Weeks 13-18, $6,000 / 30%): Full matched-budget 2x2 ablations and 3 role-specialized LoRAs (Physicist, Kernel, QA) atop one shared base (~3.5B sample, ~1.6B training tokens). Gate G3: >= 3x fewer generations to frontier scores vs. prompt-only evolution and >= 50% lower Tinker token cost per verified solve.
+- Phase IV (Weeks 19-24, $4,000 / 20%): Transfer and teacher-to-specialist distillation onto future stronger open-weight models, checkpoint storage ($0.10/GB-mo), and offline export via save_weights_external to air-gapped vLLM/SGLang. Gate G4: Exact policy parity on air-gapped institutional HPC and public Apache 2.0 release of code, adapters, harnesses, and ablation paper.
+
+Total Requested: $20,000 in direct Thinking Machines Tinker compute credits and checkpoint storage (100% direct Tinker compute; UVA Rivanna air-gapped verification compute contributed as institutional cost-share; no indirect cash overhead requested).
