@@ -3,41 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thinking Machines Tinker Research Grant Proposal — Leaderless Cross-Team Agent Swarms with Closed-Loop Tinker RL</title>
+  <title>Swarm Scaling Meets Closed-Loop LoRA RL on Verifiable Scientific Code — Tinker Grant Proposal</title>
   <meta name="color-scheme" content="light dark">
   <style>
     :root {
-      --bg: #f8f9fb;
+      --bg: #fcfcfd;
       --surface: #ffffff;
-      --surface-alt: #f1f4f8;
-      --ink: #16202a;
-      --muted: #4b5867;
-      --border: #d7dfe8;
-      --accent: #1756a9;
-      --accent-soft: #e8f0fb;
+      --surface-alt: #f4f6f9;
+      --ink: #171c22;
+      --muted: #525f70;
+      --border: #dfe5ed;
+      --accent: #1d56a8;
+      --accent-soft: #edf3fc;
       --green: #146c43;
-      --green-soft: #e6f4ec;
-      --amber: #8a5300;
-      --amber-soft: #fef5e7;
+      --green-soft: #eaf5ef;
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --radius: 10px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --radius: 8px;
     }
     [data-theme="dark"] {
-      --bg: #0d1117;
-      --surface: #151b23;
-      --surface-alt: #1c2430;
-      --ink: #e6edf3;
-      --muted: #9aa7b8;
-      --border: #2a3444;
-      --accent: #6cb0ff;
-      --accent-soft: rgba(108, 176, 255, 0.14);
+      --bg: #0e1116;
+      --surface: #151a22;
+      --surface-alt: #1b222d;
+      --ink: #e7edf4;
+      --muted: #98a6b8;
+      --border: #2a3342;
+      --accent: #73b3ff;
+      --accent-soft: rgba(115, 179, 255, 0.12);
       --green: #4ac285;
-      --green-soft: rgba(74, 194, 133, 0.14);
-      --amber: #e6b355;
-      --amber-soft: rgba(230, 179, 85, 0.14);
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --green-soft: rgba(74, 194, 133, 0.12);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -46,16 +41,17 @@
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
-      line-height: 1.66;
-      font-size: 15.5px;
+      line-height: 1.72;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
     code {
       font-family: var(--font-mono);
-      font-size: 0.86em;
+      font-size: 0.85em;
       background: var(--surface-alt);
-      padding: 0.12em 0.36em;
+      padding: 0.12em 0.35em;
       border-radius: 4px;
       border: 1px solid var(--border);
       word-break: break-word;
@@ -64,13 +60,13 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--surface);
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
     }
     .header-inner {
-      max-width: 1020px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 0.7rem 1.25rem;
+      padding: 0.68rem 1.25rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -78,162 +74,150 @@
       flex-wrap: wrap;
     }
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-weight: 700;
-      color: var(--ink);
-      font-size: 0.92rem;
-    }
-    .brand-tag {
-      background: var(--accent);
-      color: #fff;
       font-family: var(--font-mono);
-      font-size: 0.76rem;
-      padding: 0.18rem 0.45rem;
-      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.02em;
     }
     nav {
       display: flex;
-      gap: 0.9rem;
+      gap: 1rem;
       flex-wrap: wrap;
-      font-size: 0.87rem;
+      font-size: 0.86rem;
     }
     nav a { color: var(--muted); font-weight: 500; }
-    nav a:hover { color: var(--accent); text-decoration: none; }
+    nav a:hover { color: var(--ink); text-decoration: none; }
     .header-actions {
       display: flex;
       gap: 0.45rem;
       align-items: center;
     }
-    .btn-pill {
+    .btn {
       border: 1px solid var(--border);
-      background: var(--surface-alt);
+      background: var(--surface);
       color: var(--ink);
       border-radius: 6px;
-      padding: 0.32rem 0.68rem;
-      font-size: 0.82rem;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
       cursor: pointer;
       font-weight: 500;
     }
-    .btn-pill:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
-    main {
-      max-width: 1020px;
+    .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    article {
+      max-width: 960px;
       margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
+      padding: 2.6rem 1.25rem 4.5rem;
     }
-    section {
-      margin-bottom: 2.85rem;
-      scroll-margin-top: 4.5rem;
+    .prose {
+      max-width: 740px;
     }
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 0.9rem;
-    }
-    .pill {
+    .kicker {
       font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-size: 0.78rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
       font-weight: 600;
-      padding: 0.24rem 0.62rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
+      margin-bottom: 0.65rem;
     }
-    .pill-blue { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-    .pill-green { background: var(--green-soft); color: var(--green); border-color: transparent; }
-    .pill-amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
     h1 {
-      font-size: clamp(1.65rem, 2.9vw, 2.2rem);
-      line-height: 1.22;
-      margin: 0 0 0.85rem;
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 3.2vw, 2.45rem);
+      line-height: 1.18;
+      font-weight: 700;
+      margin: 0 0 1rem;
       letter-spacing: -0.015em;
     }
-    h2 {
-      font-size: 1.35rem;
-      margin: 0 0 0.65rem;
-      letter-spacing: -0.01em;
+    .byline {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 1.35rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
     }
-    h3 {
-      font-size: 1.05rem;
-      margin: 1.25rem 0 0.45rem;
-    }
-    .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 0.3rem;
-    }
-    .meta-strip {
+    .byline strong { color: var(--ink); }
+    .link-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.55rem 1.4rem;
-      font-size: 0.88rem;
-      color: var(--muted);
-      padding: 0.78rem 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 1.35rem;
+      gap: 0.5rem 1.25rem;
+      margin-top: 0.45rem;
+      font-size: 0.87rem;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem 1.35rem;
-      box-shadow: var(--shadow);
-      margin-bottom: 1.15rem;
+    h2 {
+      font-family: var(--font-serif);
+      font-size: 1.48rem;
+      line-height: 1.26;
+      margin: 2.75rem 0 0.8rem;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 4.5rem;
     }
-    .abstract-card {
-      border-left: 4px solid var(--accent);
+    h3 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin: 1.7rem 0 0.45rem;
+      color: var(--ink);
     }
-    .abstract-card p { margin: 0 0 0.8rem; }
-    .abstract-card p:last-child { margin-bottom: 0; }
-    figure.diagram-card {
-      margin: 1.25rem 0;
+    p { margin: 0 0 1.05rem; }
+    ul, ol {
+      margin: 0.3rem 0 1.15rem;
+      padding-left: 1.3rem;
+    }
+    li { margin-bottom: 0.55rem; }
+    blockquote {
+      margin: 1.35rem 0;
+      padding: 0.85rem 1.15rem;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-size: 0.96rem;
+    }
+    blockquote p:last-child { margin-bottom: 0; }
+    figure {
+      margin: 1.75rem 0;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 0.9rem 1rem 0.95rem;
-      box-shadow: var(--shadow);
     }
-    .diagram-canvas {
+    .fig-canvas {
       background: #ffffff;
-      border-radius: 6px;
-      padding: 0.5rem;
-      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 0.45rem;
+      border: 1px solid #e5eaf1;
     }
-    figure.diagram-card img {
+    figure img {
       width: 100%;
       height: auto;
       display: block;
-      border-radius: 4px;
     }
-    figure.diagram-card figcaption {
+    figcaption {
       margin-top: 0.65rem;
       font-size: 0.86rem;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.52;
+    }
+    .table-wrap {
+      margin: 1.4rem 0 1.6rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
     }
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.87rem;
-      margin-top: 0.4rem;
     }
     th, td {
       text-align: left;
-      padding: 0.62rem 0.68rem;
+      padding: 0.65rem 0.78rem;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
+    tr:last-child td { border-bottom: none; }
     th {
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
@@ -245,415 +229,331 @@
       border-top: 2px solid var(--accent);
     }
     .num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
-    ul.clean { margin: 0.45rem 0 0; padding-left: 1.25rem; }
-    ul.clean li { margin-bottom: 0.6rem; }
-    .uri-block {
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
+    .uris {
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.55rem 0.75rem;
-      margin-top: 0.35rem;
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      line-height: 1.7;
+      margin: 1rem 0 1.4rem;
       word-break: break-all;
     }
-    .callout {
-      border-left: 3.5px solid var(--green);
-      background: var(--green-soft);
-      padding: 0.9rem 1.05rem;
-      border-radius: 0 var(--radius) var(--radius) 0;
-      font-size: 0.91rem;
-      margin: 1rem 0 0;
-    }
+    .uris span { color: var(--muted); font-family: var(--font-sans); font-size: 0.84rem; display: block; margin-top: 0.35rem; }
+    .uris span:first-child { margin-top: 0; }
     footer {
+      max-width: 740px;
       border-top: 1px solid var(--border);
-      padding-top: 1.3rem;
-      margin-top: 2rem;
+      padding-top: 1.35rem;
+      margin-top: 3rem;
       font-size: 0.86rem;
       color: var(--muted);
     }
     @media print {
       header, .header-actions { display: none !important; }
       body { background: #fff; color: #000; font-size: 10.5pt; }
-      .card, figure.diagram-card { box-shadow: none; break-inside: avoid; }
+      figure, .table-wrap { break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
-      <div class="brand">
-        <span class="brand-tag">Tinker Grant</span>
-        <span>UVA Research Proposal</span>
-      </div>
+      <div class="brand">UVA · TINKER GRANT PROPOSAL</div>
       <nav aria-label="Sections">
-        <a href="#abstract">Abstract</a>
-        <a href="#motivation">1. Motivation</a>
-        <a href="#methodology">2. Methodology</a>
-        <a href="#prior-results">3. Prior Results</a>
-        <a href="#plan">4. Plan</a>
-        <a href="#budget">5. Budget</a>
+        <a href="#problem">Problem</a>
+        <a href="#prior">Prior $5k Grant</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#hypotheses">Hypotheses</a>
+        <a href="#plan">Plan &amp; Budget</a>
       </nav>
       <div class="header-actions">
-        <a class="btn-pill" href="./index.html">Results Showcase</a>
-        <a class="btn-pill" href="./tinker-proposal.txt">Plain Text</a>
-        <button type="button" class="btn-pill" id="theme-toggle">Dark Mode</button>
+        <a class="btn" href="./index.html">Results Showcase</a>
+        <a class="btn" href="./tinker-proposal.txt">Plain Text</a>
+        <button type="button" class="btn" id="theme-toggle">Dark Mode</button>
       </div>
     </div>
   </header>
 
-  <main id="abstract">
-    <!-- HEADER & ABSTRACT -->
-    <section>
-      <div class="pills">
-        <span class="pill pill-blue">Thinking Machines Lab · Tinker Research Grant (Follow-On Scale-Up)</span>
-        <span class="pill pill-green">Prior Award: $5,000 Tinker Grant</span>
-        <span class="pill pill-amber">Request: $20,000 Tinker Credits · 6 Months</span>
-      </div>
-      <h1>Leaderless Cross-Team Agent Swarms with Closed-Loop Tinker RL for Verifiable Scientific Discovery</h1>
-
-      <div class="meta-strip">
-        <span><strong>Investigators:</strong> Geoffrey C. Fox &amp; Tianle Zhong (University of Virginia)</span>
-        <span><strong>Institutional Cost-Share:</strong> UVA Rivanna HPC Verification Compute</span>
-        <span><strong>Code:</strong> <a href="https://github.com/Luosuu/meshswarm" target="_blank" rel="noopener">github.com/Luosuu/meshswarm</a></span>
-        <span><strong>Results Showcase:</strong> <a href="https://luosuu.github.io/modelica-gpu-showcase/" target="_blank" rel="noopener">luosuu.github.io/modelica-gpu-showcase</a></span>
-      </div>
-
-      <div class="card abstract-card">
-        <div class="eyebrow">Abstract</div>
-        <p>
-          <strong>Overview &amp; Research Problem.</strong> Complex scientific computing problems—from performance-portable GPU kernel modernization to coupled multiphysics system design—challenge current large language model agents across three coupled dimensions: long-horizon context degradation, cross-disciplinary coordination without a central bottleneck, and the inability of frozen models to retain verified discoveries across tasks. While multi-agent inference and reinforcement learning with verifiable rewards (RLVR) have each advanced independently, it remains an open scientific question how decentralized agent collectives can jointly optimize organizational behavior and model weights under sparse rewards and small, domain-specific verification suites.
-        </p>
-        <p>
-          <strong>Central Hypothesis &amp; Research Objectives.</strong> This project tests the hypothesis that coupling two nested timescales of adaptation—rapid prompt-space organizational learning across decentralized, private-context agent teams (minutes) and slower on-policy, all-layer low-rank policy optimization (hours)—resolves both zero-reward cold-start exploration and permanent skill compilation more effectively than either mechanism alone. Building on preliminary feasibility established under a prior $5,000 Thinking Machines research grant (demonstrating independent gains in Kokkos C++/CUDA post-training and multi-generation fusion-system optimization on Tinker), we pursue three testable aims over six months: (1) characterize leaderless cross-team federation and causal credit assignment over structured multi-agent interaction logs; (2) develop stratified, task-balanced RLVR curricula and automated parametric task generators that prevent single-task gradient collapse and reward hacking under deterministic scientific oracles; and (3) establish causal attribution via matched-budget 2×2 ablations (frozen baseline, prompt evolution only, weight RL only, and dual-timescale evolution) alongside cross-scale transfer to future stronger open-weight models and air-gapped institutional clusters.
-        </p>
-        <p>
-          <strong>Intellectual Merit &amp; Broader Impact.</strong> Beyond individual scientific benchmarks, this research establishes generalizable design principles for sample-efficient multi-agent reinforcement learning in high-assurance technical domains where exact compilers and physical simulators replace human preference labels. All software, role-specialized open-weight adapters, containerized verification harnesses, and ablation datasets will be released openly to advance reproducible scientific AI research across Tinker and academic HPC infrastructure.
-        </p>
-      </div>
-    </section>
-
-    <!-- SECTION 1: MOTIVATION -->
-    <section id="motivation">
-      <div class="eyebrow">Section 01</div>
-      <h2>1. Research Motivation &amp; Problem Statement</h2>
-      <p>
-        Recent progress across frontier AI—including Anthropic's Multi-Agent Research System (+90.2% over single-agent Claude Opus 4), OpenAI and Epoch AI's Lean-verified FrontierMath Erdős breakthroughs, and Prime Intellect's swarm scaling studies—demonstrates that the highest-leverage capability gains on open-ended technical work increasingly arise from <strong>coordinated multi-agent exploration paired with deterministic verifiers</strong>. Yet translating this paradigm into reliable, sample-efficient post-training for scientific computing exposes three fundamental limitations in current AI systems:
-      </p>
-      <div class="card">
-        <ul class="clean">
-          <li><strong>Structural Limits of Single-Agent Horizon &amp; Repeated Retries:</strong> Extending a single agent's wall-clock budget bloats one linear context window with compiler diagnostics, failed solver traces, and dead ends; once context compaction triggers, subtle numerical invariants are silently dropped. Repeating blind Best-of-N retries with frozen weights is equally brittle because LLMs struggle to diagnose their own systemic failure modes in-context: unguided runs repeatedly fall into the same structural attractors (analysis paralysis, unverified surrogate sprawl, and missed verification checkpoints) and retain zero learned skill for the next task. Introducing an outside Reviewer (<code>meshevolve</code>) to distill cross-run lessons broke these deadlocks on Idaho National Laboratory's 11-subsystem <code>TMAP8</code> fusion fuel-cycle model, where <strong>9 out of 9 unguided swarms scored 0.0 / 10</strong> under the same budget while Reviewer-guided swarms reached <strong>6.95 / 10 (108.1 MWe)</strong>. Controlled multi-seed (<code>n ≥ 5</code>) and single-agent iterative-retry ablations are built into our evaluation plan to quantify this outside-reviewer lift rigorously across all benchmarks.</li>
-          <li><strong>Decoupled Inference &amp; Training Infrastructure:</strong> Standard reinforcement learning with verifiable rewards (RLVR) pipelines require operating brittle, separately scheduled GPU clusters for rollout serving and distributed policy updates, creating high engineering friction, GPU idle bubbles during long multi-turn tool executions, and slow checkpoint promotion cycles.</li>
-          <li><strong>Why Stronger Base Models Alone Do Not Close the Gap:</strong> Advances in foundation model scale—such as moving from current compact models like <code>Inkling-2-Small</code> to future stronger open-weight models—steadily raise baseline reasoning quality, but do not eliminate long-horizon context interference, the need for independent adversarial verification, or domain under-representation in specialized scientific software stacks (e.g., Kokkos GPU portability, Modelica stiff DAEs, and MOOSE multiphysics). We frame multi-agent scaling as a <strong>testable hypothesis</strong> rather than an assumed law: on compact single-file tasks (such as our 15-state heat exchanger), future stronger open-weight models may solve problems single-shot in one agent faster than a 3-agent swarm, whereas on large multi-file HPC repositories (50–150 state <code>TRANSFORM</code> assemblies, C++/Kokkos/MPI codes), role separation, adversarial verification, and blind simulator gating serve as the scaling harness. A primary objective of this grant is measuring the exact single-agent vs. multi-agent crossover across <code>Inkling-2-Mini</code>, <code>Inkling-2-Small</code>, and future stronger open-weight models, while enabling heterogeneous Large-Architect / Small-Worker teams and teacher-to-specialist LoRA distillation.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- SECTION 2: METHODOLOGY -->
-    <section id="methodology">
-      <div class="eyebrow">Section 02</div>
-      <h2>2. Proposed Research Agenda &amp; Technical Methodology</h2>
-      <p>
-        We address these challenges through a unified, simple, and general architecture combining <strong>leaderless cross-team orchestration</strong>, <strong>asynchronous Tinker LoRA RLVR</strong>, and <strong>data-efficient dual-timescale self-improvement</strong>. Every component is designed to generalize across domains with programmatic verifiers—using exascale HPC kernel modernization, differentiable physical simulation, and formal verification as demanding, high-construct-validity testbeds.
-      </p>
-
-      <h3>2.1 Disaggregated Architecture &amp; Leaderless Multi-Team Fabric (<code>meshswarm</code>)</h3>
-      <p>
-        Figure 1 illustrates our disaggregated client-server architecture. Lightweight swarm orchestration and deterministic verification execute inside zero-egress Apptainer sandboxes on institutional HPC hosts (UVA Rivanna), ensuring that restricted or proprietary scientific source codes and physics simulators never leave the local security perimeter. All model inference and gradient updates execute elastically on <strong>Thinking Machines' Tinker GPU plane</strong> across a clean OpenAI-compatible and Python API boundary—eliminating client-side GPU cluster operations while preserving full portability back to air-gapped on-premise clusters via <code>save_weights_external()</code>.
-      </p>
-
-      <figure class="diagram-card">
-        <div class="diagram-canvas">
-          <img src="./assets/tinker/fig1-architecture.png" alt="Disaggregated deployment and trust-boundary architecture between UVA Rivanna HPC hosts and Thinking Machines Tinker GPU plane" loading="lazy">
-        </div>
-        <figcaption><strong>Figure 1:</strong> Disaggregated deployment and trust-boundary architecture separating institutional UVA Rivanna / local HPC hosts (<code>meshevolve</code> control plane, <code>meshswarm</code> execution fabric, zero-egress Apptainer verifiers) from Thinking Machines' Tinker GPU plane (prefix-cached multi-tenant MaaS sampler + async LoRA RLVR trainer) and offline HPC export.</figcaption>
-      </figure>
-
-      <p>
-        Within the execution fabric, <code>meshswarm</code> (zero-dependency standard-library Python) replaces brittle single-manager hierarchies with a <strong>shared-world, private-context mesh</strong> (Figure 2). Independent teams—such as Team A (Physics Modeling), Team B (GPU/Kokkos Engineering), and Team C (Blind Safety QA)—maintain private boards, isolated directories, separate caps, and distinct models or role-specialized LoRAs. Teams collaborate exclusively through a shared <code>Exchange Board</code> (atomic <code>claim_task()</code>), an untrusted <code>shared/</code> artifact directory with post-goal locking (<code>protect=[...]</code>), and configurable Liaison routing policies (<code>comm=liaisons</code>) that tag cross-team messages <code>(external)</code> to bound O(N²) chatter and prevent cross-team prompt injection. Any peer can spawn context-isolated private sub-agent trees (<code>delegate/collect</code>) for noisy parameter sweeps or add equal peers dynamically (<code>spawn_agent()</code>), while recording the complete multi-team causal graph in an append-only <code>.mesh/events.jsonl</code> audit log.
-      </p>
-
-      <figure class="diagram-card">
-        <div class="diagram-canvas">
-          <img src="./assets/tinker/fig2-topology.png" alt="meshswarm subsystem topology with three isolated team pods, Liaison routing gates, and Exchange Board" loading="lazy">
-        </div>
-        <figcaption><strong>Figure 2:</strong> <code>meshswarm</code> subsystem topology showing three isolated team pods (Team A Physics, Team B Kokkos, Team C Blind QA), Liaison routing gates, private sub-agent trees, and zero-dependency local state primitives.</figcaption>
-      </figure>
-
-      <h3>2.2 Asynchronous Tinker LoRA RLVR &amp; Dual-Timescale Self-Improvement</h3>
-      <p>
-        The <strong>Tinker API</strong> unifies multi-turn rollout serving and distributed LoRA post-training in a single programmable Python loop (Figure 3). Because <code>meshswarm</code> preserves strictly append-only per-agent conversation histories, <strong>95–98% of multi-turn prompt tokens hit Tinker's KV prefix cache</strong> (~10× input discount, e.g., $0.03/M cached vs. $0.30/M uncached on <code>Inkling-2-Small</code>). As verified batches stream out of air-gapped oracles, Tinker's <code>TrainingClient</code> asynchronously overlaps <code>forward_backward()</code> and <code>optim_step()</code> across all Attention, MLP, and MoE projections—operationalizing Thinking Machines' <strong>"LoRA Without Regret"</strong> principles. Invoking <code>save_weights_for_sampler()</code> publishes a live <code>tinker://&lt;run_id&gt;/sampler_weights/&lt;step&gt;</code> URI that swaps into the multi-tenant sampler in memory with zero downtime. Critically, the entire pipeline is <strong>backbone-agnostic</strong>: upgrading from <code>Inkling-2-Small</code> to future stronger open-weight models or alternative Tinker backbones (e.g., <code>gpt-oss-20b</code>) requires changing a single model identifier, and supports heterogeneous multi-model teams natively.
-      </p>
-
-      <figure class="diagram-card">
-        <div class="diagram-canvas">
-          <img src="./assets/tinker/fig3-async-timeline.png" alt="Asynchronous execution timeline overlapping prefix-cached Tinker serving, Rivanna rollouts, air-gapped verification, and async LoRA GRPO hot-swap" loading="lazy">
-        </div>
-        <figcaption><strong>Figure 3:</strong> Asynchronous execution timeline overlapping prefix-cached Tinker MaaS serving (~98% KV hits at $0.03/M cached), parallel Rivanna CPU <code>meshswarm</code> rollouts, air-gapped verification, and async Tinker LoRA RLVR updates with zero-bubble hot-swap (<code>t_swap</code>).</figcaption>
-      </figure>
-
-      <p>
-        To resolve both exploration cold-starts and long-term inference efficiency, we couple <strong>two nested timescales of recursive self-improvement</strong> (Figure 4). In the <strong>inner fast loop (minutes, <code>meshevolve</code>)</strong>, an external Reviewer audits <code>.mesh/events.jsonl</code> across parallel swarms and distills general organizational lessons (e.g., breaking write monopolies or committing early verified baselines) without modifying weights. These fast discoveries bootstrap positive-reward trajectories on hard tasks where frozen models initially score 0.0. In the <strong>outer weight loop (hours, Tinker RLVR)</strong>, strictly filtered verified traces feed into stratified, task-balanced, brevity-aware GRPO updates that compile discovered skills permanently into role-specialized LoRA adapters (Physicist, Kernel Engineer, Blind QA Auditor)—served concurrently atop one frozen base model to cut token overhead and accelerate subsequent generations. To maximize rollout throughput per Tinker credit under strict physics filtering, we also evaluate an <strong>asymmetric <code>Small → Mini</code> recipe</strong>: pairing <code>Inkling-2-Small</code> as the outside Reviewer / lesson synthesizer with <code>Inkling-2-Mini</code> (following a 2–3 swarm baseline smoke test confirming non-zero tool-calling pass rate) as the high-volume rollout worker and LoRA RLVR distillation target.
-      </p>
-
-      <figure class="diagram-card">
-        <div class="diagram-canvas">
-          <img src="./assets/tinker/fig4-dual-evolution.png" alt="Dual-level recursive self-improvement coupling minute-scale meshevolve prompt learning with hour-scale Tinker LoRA RLVR" loading="lazy">
-        </div>
-        <figcaption><strong>Figure 4:</strong> Dual-Level recursive self-improvement coupling minute-scale prompt-space organizational learning (<code>meshevolve</code>) with hour-scale Tinker all-layer LoRA RLVR and matched-budget 2×2 controlled ablations.</figcaption>
-      </figure>
-
-      <h3>2.3 Overcoming Data Bottlenecks in Scientific Agentic RL</h3>
-      <p>
-        Unlike web-scale text corpora, high-integrity scientific RL is fundamentally bounded by verifiable trajectory supply, multi-agent credit assignment, and oracle completeness. A central scientific contribution of this proposal is systematically resolving four core data bottlenecks (Table 1):
-      </p>
-
-      <div class="card">
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Scientific RL Data Challenge</th>
-                <th>Observed Failure Mechanism</th>
-                <th>Proposed Methodological Solution</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>1. Zero-Reward Cold-Start Sparsity</strong></td>
-                <td>Frozen base models frequently achieve 0% pass@k on coupled multi-physics or GPU-porting tasks, yielding zero positive GRPO gradient.</td>
-                <td>Bootstrap verified winning trajectories via minute-scale <code>meshevolve</code> organizational rules + generous 250-turn exploration caps prior to weight RL.</td>
-              </tr>
-              <tr>
-                <td><strong>2. Small &amp; Skewed Task Pools (N ≈ 100)</strong></td>
-                <td>Strict multiplicative physics filters require high rollout volume to fill RFT/RL batches, and ~100 curated scientific tasks are validation-scale rather than RL-training-scale; unweighted multi-donor pooling also lets verbose tasks dominate gradient mass (observed 40% skew → −6 wins).</td>
-                <td>Reserve <code>SWE-kokkos-bench</code> (~100 issues), ORNL <code>TRANSFORM</code>, and INL <code>TMAP8</code> as an uncontaminated DOE HPC validation suite; train Tinker LoRA RFT/RL on large open-source verifiable coding corpora + procedurally varied ODE/DAE/kernel generators with stratified donor selection, per-task loss normalization, and high-volume <code>Inkling-2-Mini</code> rollouts.</td>
-              </tr>
-              <tr>
-                <td><strong>3. Multi-Agent Credit Assignment</strong></td>
-                <td>A single terminal scalar reward <code>R ∈ [0, 10]</code> conflates decisive peer patches with redundant chatter across multi-team rollouts.</td>
-                <td>Exploit <code>.mesh/events.jsonl</code> causal DAGs + intermediate deterministic checkpoints (compile, numerical parity, safety margin) + role-filtered LoRA training per team.</td>
-              </tr>
-              <tr>
-                <td><strong>4. Verifier Coverage &amp; Reward Hacking</strong></td>
-                <td>Under-specified oracles invite algebraic or benchmark shortcuts (e.g., exploiting zero-sum stencil weights in unpatched PRK AMR).</td>
-                <td>Multiplicative binary anti-cheat gates (any breach → 0.0), SHA256-locked reference decks, blind Team-C AST auditing, and unseen held-out perturbation exams.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 3: PRIOR RESULTS -->
-    <section id="prior-results">
-      <div class="eyebrow">Section 03</div>
-      <h2>3. Results from Prior Support ($5,000 Tinker Research Grant)</h2>
-      <p>
-        Under our prior <strong>$5,000 Thinking Machines Tinker Research Grant</strong>, both halves of the proposed system—Tinker LoRA post-training for scientific coding and <code>meshswarm / meshevolve</code> multi-agent execution—were implemented and validated end-to-end on Thinking Machines' Tinker API across six national-laboratory benchmarks (Table 2), demonstrating strong scientific return per Tinker credit. Across all six campaigns, append-only agent histories achieved ~95–98% Tinker KV prefix-cache hit rates, while local compilation, physics simulation, and deterministic grading ran inside air-gapped Apptainer containers on UVA's Rivanna HPC cluster (we report swarm counts, hardware, and relative token reductions rather than raw API token dollars, which omit institutional HPC and engineering costs).
-      </p>
-
-      <div class="card">
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Benchmark &amp; Deterministic Oracle</th>
-                <th>Tinker Backbone &amp; Protocol</th>
-                <th>Compute &amp; Scale</th>
-                <th>Verified Empirical Outcome</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>SWE-kokkos-bench</strong> (100 real Kokkos C++/CUDA issues; 80/20 split; NOP=0 / Oracle=1)</td>
-                <td>Inkling-Small · Tinker LoRA RFT (rank 32–64)</td>
-                <td><strong>Tinker Train + Sample</strong></td>
-                <td><strong>Base 52/100 → 61.25% pass@1 (49/80) &amp; 90% pass@4 (18/20); 250-turn cap lifted solve ~57% → ~70%</strong></td>
-              </tr>
-              <tr>
-                <td><strong>DOE INL TMAP8 ARC Plant</strong> (C++ MOOSE 11-subsystem fusion deck; 5 pulsed 3-yr scenarios)</td>
-                <td>Inkling-2-Small · 23 swarms across 8 gens (<code>meshevolve</code>)</td>
-                <td><strong>23 swarms (8 gens); Rivanna + Tinker</strong></td>
-                <td><strong>Monotonic rise 0.0 → 2.71 → 4.51 → 6.95/10 (108.1 MWe, 0.790 kg I₀); 9/9 unguided controls = 0.0</strong></td>
-              </tr>
-              <tr>
-                <td><strong>ORNL TRANSFORM Modelica → GPU</strong> (upstream <code>Simple_HX</code> &amp; stiff DAE tiers; A100 oracle)</td>
-                <td>Inkling-2-Small · 20 swarms across 3 tiers</td>
-                <td><strong>20 swarms (3 tiers); Rivanna A100</strong></td>
-                <td><strong>10.0/10 (7.65 ms / 1k, 7.85 ms / 10k = 6.6× over 16-core C++, 165× vs. adaptive Rosenbrock JAX ref, 0.0 diff vs. human GPU); enabled 152,263 ep/s GPU RL &amp; 18.1 µs CPU MLP</strong></td>
-              </tr>
-              <tr>
-                <td><strong>LLNL LULESH 2.0</strong> (7,300-line OpenMP C++; 2e-6 origin energy parity)</td>
-                <td>Inkling-2-Small · 3 gens × 2 swarms (<code>meshevolve</code>)</td>
-                <td><strong>6 swarms (3 gens); 8-core Xeon</strong></td>
-                <td><strong>Mean speedup 1.60× → 1.69× → 1.88× (peak 1.96×); Gen-3 beat every prior swarm</strong></td>
-              </tr>
-              <tr>
-                <td><strong>ECP CoMD</strong> (5,000-line OpenMP C; 1e-7 held-out energy parity)</td>
-                <td>Inkling-2-Small · 3 gens × 2 swarms (lesson transfer)</td>
-                <td><strong>6 swarms (3 gens); 8-core Xeon</strong></td>
-                <td><strong>Mean speedup 1.70× → 1.76× → 1.96× (peak 1.99×); weak swarm 1.5× → 1.93×</strong></td>
-              </tr>
-              <tr>
-                <td><strong>Hardened PRK AMR Stencil</strong> (<code>amrx</code>; 1e-9 parity across 10 held-out norms)</td>
-                <td>Inkling-2-Small · 3 gens × 2 swarms (<code>meshevolve</code>)</td>
-                <td><strong>6 swarms (3 gens); −3.5× tokens/pair</strong></td>
-                <td><strong>Weak swarm rose 6.6× → 7.8× (peak 7.9×) while per-pair token usage fell 3.5×</strong></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="callout">
-          <strong>Key Empirical RL Insights Already Established on SWE-kokkos-bench:</strong>
-          (a) <strong>Stratified mixed-difficulty donors outperform blind volume</strong>—9 audited mixed-success tasks (1–3/4 initial solve rate) beat naive 37-donor training (49/80 vs. 42/80) while lifting held-out CPU wins (+3) without GPU regression;
-          (b) <strong>Task-balanced loss weighting prevents single-task collapse</strong>—normalizing loss mass per task immediately recovered +6 successes (40/80 → 46/80) after one GPU task absorbed 40% of unweighted loss; and
-          (c) <strong>Exploration-then-compression curricula unlock hard solves</strong>—raising the rollout cap from 40 to 250 turns lifted solve rates from ~57% to ~70%, after which a brevity reward (<code>r = 1 − λ·(T / 250)</code>) compressed trajectories cleanly.
+  <article>
+    <div class="prose">
+      <div class="kicker">Thinking Machines Lab · Tinker Research Grant · Follow-On Proposal ($20,000 Credits · 6 Months)</div>
+      <h1>Swarm Scaling Meets Closed-Loop LoRA RL on Verifiable Scientific Code</h1>
+      <div class="byline">
+        <strong>Geoffrey C. Fox &amp; Tianle Zhong</strong> · University of Virginia · Prior Award: $5,000 Tinker Grant · Institutional Cost-Share: UVA Rivanna HPC
+        <div class="link-row">
+          <a href="https://github.com/Luosuu/meshswarm" target="_blank" rel="noopener">Code: github.com/Luosuu/meshswarm</a>
+          <a href="https://luosuu.github.io/modelica-gpu-showcase/" target="_blank" rel="noopener">Results Showcase: luosuu.github.io/modelica-gpu-showcase</a>
+          <a href="./tinker-proposal.txt">Pure Plain-Text Version</a>
         </div>
       </div>
 
-      <h3>3.1 Verifiable Outcome Artifacts (GitHub Repositories &amp; Tinker Checkpoints)</h3>
-      <div class="card">
-        <ul class="clean">
-          <li><strong>Open-Source Swarm &amp; Evolution Repository (<code>meshswarm</code> / <code>meshevolve</code> + All HPC/Fusion Benchmark Reports):</strong> <a href="https://github.com/Luosuu/meshswarm" target="_blank" rel="noopener">https://github.com/Luosuu/meshswarm</a></li>
-          <li><strong>Scientific Showcase &amp; Fair CPU/GPU Baselines (ORNL <code>TRANSFORM</code> Modelica→GPU &amp; DOE INL <code>TMAP8</code>):</strong> <a href="https://luosuu.github.io/modelica-gpu-showcase/" target="_blank" rel="noopener">https://luosuu.github.io/modelica-gpu-showcase/</a> (Source: <a href="https://github.com/Luosuu/modelica-gpu-showcase" target="_blank" rel="noopener">github.com/Luosuu/modelica-gpu-showcase</a>)</li>
-          <li>
-            <strong>Tinker LoRA RFT Promoted Checkpoint (<code>SWE-kokkos-bench</code> Round-2 mixed9 · 61.25% pass@1, 90% pass@4):</strong>
-            <div class="uri-block">tinker://af2006f2-aac4-54e7-a721-5bf054368403:train:0/sampler_weights/final</div>
-          </li>
-          <li>
-            <strong>Tinker LoRA RFT Round-3 Checkpoints (7-Donor GPU Lift 10/12 &amp; Task-Balanced 10-Donor +6 Recovery):</strong>
-            <div class="uri-block">tinker://20a2050c-be6f-58ea-b9e4-c8425c3413ba:train:0/sampler_weights/final<br>tinker://e58acb78-2cf5-5fec-b293-54b24b999ab8:train:0/sampler_weights/final</div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- SECTION 4: PLAN -->
-    <section id="plan">
-      <div class="eyebrow">Section 04</div>
-      <h2>4. Evaluation Methodology, Controls &amp; 6-Month Execution Plan</h2>
+      <!-- PROBLEM -->
+      <h2 id="problem">The problem: duration scaling vs. stepping on toes</h2>
       <p>
-        To ensure high construct validity and isolate where capability gains originate, every phase runs <strong>matched-budget 2×2 controlled ablations (<code>n ≥ 5</code> seeds on dedicated GPUs)</strong>—comparing (1) <strong>Single-Agent Iterative Retry &amp; Unguided Frozen Swarm</strong> baselines, (2) <strong>Prompt-Only</strong> (<code>meshevolve</code> outside-reviewer lessons, frozen weights), (3) <strong>RL-Only</strong> (Tinker GRPO without Reviewer lessons), and (4) <strong>Dual-Level Evolution</strong>—at identical Tinker token budgets strictly on unseen held-out DOE validation suites (<code>SWE-kokkos-bench</code>, ORNL <code>TRANSFORM</code>, INL <code>TMAP8</code>) inside network-disabled Apptainer containers. Execution proceeds in four 6-week phases gated by quantitative Go/No-Go criteria (Figure 5, Table 3).
+        There are two straightforward ways to spend more inference compute on a hard scientific coding problem: let one agent run for longer (<em>duration scaling</em>), or run several agents in parallel (<em>swarm scaling</em>). Both hit sharp walls in practice.
+      </p>
+      <p>
+        Letting one agent run for longer fills a single context window with failed compiler logs, solver stack traces, and dead ends. Once context compaction triggers, subtle numerical invariants quietly vanish. Adding more parallel agents runs straight into what Toby Ord calls the <em>"stepping on toes"</em> penalty: agents overwrite each other's files, repeat the same checks, or debate in circles without ever committing a working build.
+      </p>
+      <p>
+        We saw this failure mode starkly on Idaho National Laboratory's 11-subsystem <code>TMAP8</code> fusion fuel-cycle benchmark. Under the exact same compute budget, <strong>9 out of 9 unguided three-agent swarms scored 0.0 out of 10</strong>—not because the base model lacked physics knowledge, but because the agents stepped on each other's toes and failed to commit working code before timeout.
+      </p>
+      <p>
+        Even when a swarm does succeed, frozen weights forget everything the moment the run ends. Give the same model a closely related GPU kernel or physical simulator tomorrow, and you pay the full exploration tax all over again.
+      </p>
+      <blockquote>
+        <p><strong>Our core question:</strong> What happens when we cut the stepping-on-toes penalty through decentralized team isolation and external cross-run review (fast adaptation in <em>minutes</em>), and then compile verified discoveries into model weights via on-policy all-layer LoRA RL on Tinker (slow adaptation in <em>hours</em>)?</p>
+      </blockquote>
+
+      <!-- PRIOR RESULTS -->
+      <h2 id="prior">What we built and learned under our prior $5,000 Tinker grant</h2>
+      <p>
+        Under our prior $5,000 Tinker grant, we built and validated both halves of this system across six national-laboratory benchmarks. All sensitive compilers, Modelica/MOOSE physics simulators, and graders stayed inside offline, network-disabled Apptainer containers on UVA's Rivanna HPC cluster, while all sampling and LoRA post-training ran elastically on Tinker. Because every agent keeps a strictly append-only conversation history, <strong>95–98% of prompt tokens hit Tinker's KV prefix cache</strong> (~10× input discount).
+      </p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Benchmark &amp; Deterministic Verifier</th>
+            <th>Tinker Backbone &amp; Setup</th>
+            <th>Scale</th>
+            <th>Observed Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SWE-kokkos-bench</strong><br>100 real Kokkos C++/CUDA issues (80/20 split)</td>
+            <td><code>Inkling-Small</code> · Tinker LoRA RFT (rank 32–64)</td>
+            <td>Tinker Train + Sample</td>
+            <td><strong>52/100 base → 61.25% pass@1 (49/80)</strong> &amp; <strong>90% pass@4 (18/20)</strong>; 250-turn cap lifted solve ~57% → ~70%</td>
+          </tr>
+          <tr>
+            <td><strong>INL TMAP8 Fusion Plant</strong><br>Untouched C++ MOOSE deck, 5 three-year scenarios</td>
+            <td><code>Inkling-2-Small</code> · <code>meshswarm</code> + <code>meshevolve</code></td>
+            <td>23 swarms (8 gens); Rivanna + Tinker</td>
+            <td><strong>0.0 (9/9 unguided) → 2.71 → 4.51 → 6.95/10</strong> (108.1 MWe, 0.790 kg startup T)</td>
+          </tr>
+          <tr>
+            <td><strong>ORNL TRANSFORM Modelica → GPU</strong><br>Upstream <code>Simple_HX</code> + stiff DAE benchmarks</td>
+            <td><code>Inkling-2-Small</code> · <code>meshswarm</code></td>
+            <td>20 swarms (3 tiers); Rivanna A100</td>
+            <td><strong>10.0/10</strong> (7.65 ms/1k; 7.85 ms/10k = <strong>6.6× over 16-core C++</strong>, 165× vs. adaptive JAX ref, 0.0 diff vs. human GPU); unlocked 152,263 ep/s GPU RL &amp; 18.1 µs CPU policy</td>
+          </tr>
+          <tr>
+            <td><strong>LLNL LULESH 2.0</strong><br>7,300-line C++ OpenMP, 2e-6 energy parity</td>
+            <td><code>Inkling-2-Small</code> · <code>meshevolve</code></td>
+            <td>6 swarms (3 gens); 8-core Xeon</td>
+            <td>Mean speedup <strong>1.60× → 1.69× → 1.88×</strong> (peak 1.96×); Gen-3 beat every prior run</td>
+          </tr>
+          <tr>
+            <td><strong>ECP CoMD</strong><br>5,000-line C OpenMP, 1e-7 energy parity</td>
+            <td><code>Inkling-2-Small</code> · lesson transfer</td>
+            <td>6 swarms (3 gens); 8-core Xeon</td>
+            <td>Mean speedup <strong>1.70× → 1.76× → 1.96×</strong> (peak 1.99×); weak swarm 1.5× → 1.93×</td>
+          </tr>
+          <tr>
+            <td><strong>Hardened PRK AMR Stencil</strong><br><code>amrx</code>, 1e-9 parity across 10 held-out norms</td>
+            <td><code>Inkling-2-Small</code> · <code>meshevolve</code></td>
+            <td>6 swarms (3 gens); −3.5× tokens/pair</td>
+            <td>Weak swarm rose <strong>6.6× → 7.8×</strong> (peak 7.9×) while per-pair token usage fell <strong>3.5×</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose">
+      <p>
+        On <code>SWE-kokkos-bench</code>, three concrete lessons mattered far more than raw data volume:
+      </p>
+      <ol>
+        <li><strong>Stratified mixed-difficulty donors beat naive pooling.</strong> Training on 9 audited mixed-success tasks (1–3/4 initial solve rate) beat naive 37-donor training (<code>49/80</code> vs. <code>42/80</code>) while adding +3 held-out CPU wins with zero GPU regression.</li>
+        <li><strong>One verbose task can hijack unweighted RL loss.</strong> When a single GPU task absorbed 40% of total unweighted loss mass, performance dropped; normalizing loss per task immediately recovered <strong>+6 solves</strong> (<code>40/80 → 46/80</code>).</li>
+        <li><strong>Explore long first, compress second.</strong> Raising the rollout cap from 40 to 250 turns lifted solves from ~57% to ~70%; adding a simple brevity penalty (<code>r = 1 − λ·(T/250)</code>) then shortened trajectories cleanly without losing solves.</li>
+      </ol>
+
+      <div class="uris">
+        <span>Promoted Tinker LoRA RFT checkpoint (SWE-kokkos-bench Round-2 mixed9 · 61.25% pass@1, 90% pass@4):</span>
+        tinker://af2006f2-aac4-54e7-a721-5bf054368403:train:0/sampler_weights/final
+        <span>Round-3 checkpoints (7-donor GPU lift 10/12 &amp; task-balanced 10-donor +6 recovery):</span>
+        tinker://20a2050c-be6f-58ea-b9e4-c8425c3413ba:train:0/sampler_weights/final<br>
+        tinker://e58acb78-2cf5-5fec-b293-54b24b999ab8:train:0/sampler_weights/final
+      </div>
+
+      <!-- ARCHITECTURE -->
+      <h2 id="architecture">Architecture: air-gapped verification on Rivanna, elastic RL on Tinker</h2>
+      <p>
+        Scientific teams rarely want proprietary simulation decks leaving institutional clusters, and university labs rarely want to maintain separate inference and RL training clusters. Our architecture splits cleanly along that boundary (Figure 1): orchestration and offline Apptainer verification stay on UVA Rivanna, while prefix-cached sampling and all-layer LoRA training run on Tinker's GPU plane—with offline export back to on-premise <code>vLLM / SGLang</code> via <code>save_weights_external()</code>.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-canvas">
+        <img src="./assets/tinker/fig1-architecture.png" alt="Disaggregated architecture separating UVA Rivanna HPC verification from Thinking Machines Tinker GPU plane" loading="lazy">
+      </div>
+      <figcaption><strong>Figure 1.</strong> Trust boundary between UVA Rivanna (<code>meshevolve</code>, <code>meshswarm</code>, and zero-egress Apptainer verifiers) and Thinking Machines' Tinker GPU plane (prefix-cached sampler + asynchronous all-layer LoRA trainer), with offline adapter export.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>
+        Inside <code>meshswarm</code> (zero-dependency standard-library Python), we keep stepping-on-toes overhead low by isolating teams into private contexts (Figure 2). Team A (Physics Modeling), Team B (GPU/Kokkos Engineering), and Team C (Blind QA) each keep private boards, directories, and optional role-specific LoRAs. They interact only through a shared <code>Exchange Board</code> (atomic <code>claim_task()</code>), locked <code>shared/</code> artifacts, and Liaison routing that tags cross-team traffic <code>(external)</code>. Every event is written to an append-only causal log (<code>.mesh/events.jsonl</code>) for external review and RL credit assignment.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-canvas">
+        <img src="./assets/tinker/fig2-topology.png" alt="meshswarm isolated team pods, Liaison gates, and Exchange Board" loading="lazy">
+      </div>
+      <figcaption><strong>Figure 2.</strong> <code>meshswarm</code> team topology: three isolated team pods with private sub-agent trees, Liaison routing gates, atomic Exchange Board, and append-only causal log.</figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>
+        Tinker lets us overlap multi-turn rollout sampling with asynchronous all-layer LoRA updates (<code>forward_backward()</code> → <code>optim_step()</code> → <code>save_weights_for_sampler()</code>) in one Python loop with zero serving downtime (Figure 3). Coupling the fast prompt-space loop (<code>meshevolve</code>, minutes) with the slower weight-space loop (Tinker GRPO, hours) gives us two nested timescales of adaptation (Figure 4): external lessons break initial zero-reward deadlocks, and on-policy LoRA updates compile those wins permanently into role adapters served atop a single frozen base.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-canvas">
+        <img src="./assets/tinker/fig3-async-timeline.png" alt="Asynchronous timeline overlapping prefix-cached Tinker serving, Rivanna verification, and LoRA hot-swap" loading="lazy">
+      </div>
+      <figcaption><strong>Figure 3.</strong> Asynchronous timeline overlapping prefix-cached Tinker serving (~98% KV cache hits), Rivanna swarm rollouts, offline verification, and zero-bubble LoRA hot-swap.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="fig-canvas">
+        <img src="./assets/tinker/fig4-dual-evolution.png" alt="Dual-timescale adaptation coupling meshevolve prompt review with Tinker all-layer LoRA RL" loading="lazy">
+      </div>
+      <figcaption><strong>Figure 4.</strong> Fast prompt-space review (<code>meshevolve</code>, minutes) feeding verified positive-reward traces into slow weight-space LoRA RL on Tinker (hours), evaluated under a matched-budget 2×2 ablation.</figcaption>
+    </figure>
+
+    <!-- HYPOTHESES -->
+    <div class="prose">
+      <h2 id="hypotheses">Three hypotheses we want to test honestly</h2>
+      <p>
+        We do not assume that swarms always beat single agents, or that prompt lessons always beat weight RL. On small single-file tasks—like our 15-state heat exchanger—a future stronger open-weight model in a single agent may well finish faster and cheaper than a three-agent swarm. Likewise, on our earlier Modelica runs, no-lesson controls still passed reliably. The point of this follow-on grant is to measure these crossovers cleanly rather than assume them.
       </p>
 
-      <figure class="diagram-card">
-        <div class="diagram-canvas">
-          <img src="./assets/tinker/fig5-roadmap.png" alt="24-week phased execution Gantt chart with five tracks and quantitative Go/No-Go gates G1 through G4" loading="lazy">
-        </div>
-        <figcaption><strong>Figure 5:</strong> 24-week phased execution Gantt chart with staggered workstreams (Tracks 1–5) and quantitative Go/No-Go milestone gates G1–G4.</figcaption>
-      </figure>
-
-      <div class="card">
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Phase (6 Weeks Each)</th>
-                <th>Technical Milestones &amp; Activities</th>
-                <th>Quantitative Go / No-Go Gate</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Phase I (Weeks 1–6):</strong> Multi-Team Mesh &amp; Parametric Task Generators</td>
-                <td>Run <code>Inkling-2-Mini</code> baseline smoke test (2–3 swarms) &amp; asymmetric <code>Small → Mini</code> review; deploy 3-team Exchange Board + Liaison workflows; wire open-source verifiable coding corpora + parametric ODE/DAE/kernel generators while keeping <code>SWE-kokkos-bench</code>, <code>TRANSFORM</code> &amp; <code>TMAP8</code> strictly as held-out validation.</td>
-                <td><strong>G1:</strong> Quantify single-agent vs. 3-team swarm crossover across <code>Inkling-2-Mini</code>, <code>Inkling-2-Small</code>, and <code>gpt-oss-20b</code> (<code>n ≥ 5</code> seeds) and verify non-zero Mini rollout yield for RFT/RL.</td>
-              </tr>
-              <tr>
-                <td><strong>Phase II (Weeks 7–12):</strong> Seamless Tinker Async RLVR Pipeline</td>
-                <td>Wire <code>.mesh/events.jsonl</code> causal harvester + stratified, task-balanced, brevity-aware GRPO into Tinker async <code>forward_backward()</code> → <code>save_weights_for_sampler()</code> hot-swap.</td>
-                <td><strong>G2:</strong> RL-updated Tinker LoRA checkpoints strictly beat frozen base models on unseen held-out tasks with zero anti-cheat regressions.</td>
-              </tr>
-              <tr>
-                <td><strong>Phase III (Weeks 13–18):</strong> Dual-Level Evolution &amp; Role-Specialized LoRAs</td>
-                <td>Couple <code>meshevolve</code> rules with multi-tenant per-team LoRAs (Physicist, Kernel, QA) on one shared Tinker base; run full 2×2 ablations and heterogeneous Large/Small distillation trials.</td>
-                <td><strong>G3:</strong> ≥ 3× fewer generations to reach frontier scores vs. prompt-only evolution; ≥ 50% lower Tinker token cost per verified solve.</td>
-              </tr>
-              <tr>
-                <td><strong>Phase IV (Weeks 19–24):</strong> Scale Upgrade, Offline Export &amp; Open Release</td>
-                <td>Evaluate backbone transfer and teacher distillation on future stronger open-weight models; export adapters via <code>save_weights_external()</code> to air-gapped vLLM/SGLang; publish code, weights &amp; paper.</td>
-                <td><strong>G4:</strong> Exact numerical &amp; policy parity between Tinker MaaS and air-gapped on-premise cluster inference; public Apache 2.0 release.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 5: DELIVERABLES & BUDGET -->
-    <section id="budget">
-      <div class="eyebrow">Section 05</div>
-      <h2>5. Open Deliverables, Broader Impact &amp; Compute Budget</h2>
+      <h3>1. Where does swarm scaling beat duration scaling?</h3>
       <p>
-        All software, training recipes, adapters, and evaluation harnesses produced under this grant will be released publicly under permissive open-source licensing to maximize reproducibility and ecosystem reuse across the Tinker and scientific-AI communities:
-      </p>
-      <div class="card">
-        <ul class="clean">
-          <li><strong>Open-Source <code>meshswarm</code> + Tinker RL Reference Stack (Apache 2.0):</strong> A lightweight, zero-dependency Python framework wiring leaderless multi-team swarms directly to Tinker's prefix-cached <code>/v1</code> sampler and asynchronous <code>TrainingClient</code> hot-swap loop, complete with reproducible recipes and anti-cheat guardrails.</li>
-          <li><strong>Exportable Role-Specialized LoRA Adapters &amp; Distillation Recipes:</strong> Openly released all-layer LoRA checkpoints (Physics Modeler, Kokkos/GPU Kernel Engineer, Blind QA Auditor) validated for both Tinker MaaS serving and air-gapped <code>vLLM / SGLang</code> execution on institutional HPC clusters.</li>
-          <li><strong>Hardened Verifiable Benchmark Suite &amp; Peer-Reviewed Ablation Paper:</strong> Containerized, SHA256-verified grading harnesses spanning <code>SWE-kokkos-bench</code>, ORNL <code>TRANSFORM</code>, DOE INL <code>TMAP8</code>, LLNL LULESH, ECP CoMD, and PRK <code>amrx</code>, accompanied by an open technical paper analyzing multi-agent credit assignment and dual-timescale RL scaling.</li>
-        </ul>
-      </div>
-
-      <h3>5.1 Compute Budget &amp; Justification ($20,000 Thinking Machines Tinker Credits)</h3>
-      <p>
-        Building on the verified unit economics established under our prior $5,000 Tinker grant, we request <strong>$20,000 in follow-on Thinking Machines Tinker compute credits</strong> over six months to scale from single-track prototypes to full closed-loop multi-team RLVR, controlled 2×2 ablations, role-specialized LoRAs, and checkpoint storage. Estimates in Table 4 use published Tinker token meters for <code>Inkling-2-Small</code> ($0.30/M uncached prefill, $0.03/M cached prefill, $1.00/M sample, $1.50/M train) and <code>GPT-OSS-20B</code> ($0.18/$0.036/$0.45/$0.396 per 1M tokens), assuming our empirically observed ~96–98% prefix cache hit rate, plus a dedicated reserve for backbone scaling and teacher-to-specialist distillation onto future stronger open-weight models. Local air-gapped compilation, physics simulation, and verification run on UVA's Rivanna HPC cluster as institutional cost-share. No direct cash overhead is requested under a credits-only award; should the project include a cash component, institutional indirect costs will remain strictly within Thinking Machines' ≤10% cap.
+        We will run matched-budget comparisons (<code>n ≥ 5</code> seeds on dedicated GPUs) pitting single-agent iterative retry against 3-team meshes across <code>Inkling-2-Mini</code>, <code>Inkling-2-Small</code>, <code>gpt-oss-20b</code>, and future stronger open-weight models—sweeping from compact 15-state components up to large multi-file repositories (50–150 state <code>TRANSFORM</code> assemblies and C++/Kokkos/MPI codes) where context bloat and cross-file coordination dominate.
       </p>
 
-      <div class="card">
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Project Phase / Tinker Meter Category</th>
-                <th>Estimated Token &amp; Experiment Scope (6 Months)</th>
-                <th class="num">Tinker Credits</th>
-                <th class="num">Share</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Phase I:</strong> Multi-Team Baselines &amp; Task Generators</td>
-                <td>~800 multi-team swarms (~4B cached prefill + ~2.4B sample tokens across <code>Inkling-2-Mini</code>, <code>Inkling-2-Small</code> &amp; <code>gpt-oss-20b</code>)</td>
-                <td class="num">$3,000</td>
-                <td class="num">15%</td>
-              </tr>
-              <tr>
-                <td><strong>Phase II:</strong> On-Policy LoRA RLVR Rollouts &amp; Async Training</td>
-                <td>~6B cached prefill + ~3.5B sample rollouts + ~2.2B Tinker <code>forward_backward()</code> LoRA training tokens across Kokkos, <code>TRANSFORM</code> &amp; <code>TMAP8</code></td>
-                <td class="num">$7,000</td>
-                <td class="num">35%</td>
-              </tr>
-              <tr>
-                <td><strong>Phase III:</strong> 2×2 Controlled Ablations &amp; Role LoRAs</td>
-                <td>Matched-budget 4-arm ablations + 3 role adapters (Physicist, Kernel, QA) + brevity curriculum (~3.5B sample / ~1.6B train tokens)</td>
-                <td class="num">$6,000</td>
-                <td class="num">30%</td>
-              </tr>
-              <tr>
-                <td><strong>Phase IV:</strong> Future Model Scaling, Distillation &amp; Parity</td>
-                <td>Heterogeneous teacher-to-specialist distillation, future stronger open-weight model transfer, held-out parity &amp; storage ($0.10/GB-mo)</td>
-                <td class="num">$4,000</td>
-                <td class="num">20%</td>
-              </tr>
-              <tr class="total-row">
-                <td>Total Thinking Machines Tinker Credits Requested</td>
-                <td>100% direct Tinker compute &amp; checkpoint storage (UVA Rivanna air-gapped verification contributed as institutional cost-share)</td>
-                <td class="num">$20,000</td>
-                <td class="num">100%</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <h3>2. How do outside review and weight-space LoRA RL interact?</h3>
+      <p>
+        Using a clean 2×2 ablation at equal Tinker token budgets—(a) single-agent retry &amp; unguided frozen swarm baselines, (b) <code>meshevolve</code> outside-reviewer lessons only, (c) Tinker all-layer LoRA GRPO only, and (d) both coupled—we will measure whether prompt review reliably bootstraps RL past zero-reward cold starts and whether serving three role-specialized LoRAs (Physicist, Kernel, Blind QA) on one shared base cuts per-solve token cost by ≥ 50%.
+      </p>
+
+      <h3>3. How do we handle scientific RL data scarcity without contaminating evaluation?</h3>
+      <p>
+        Strict multiplicative physics filters require high rollout volume to fill RFT/RL batches, and ~100 curated DOE tasks are validation-scale, not RL-training-scale. We reserve <code>SWE-kokkos-bench</code>, ORNL <code>TRANSFORM</code>, and INL <code>TMAP8</code> strictly as an uncontaminated held-out validation suite, while training Tinker LoRA RL on large open-source verifiable coding corpora plus procedurally varied ODE/DAE/kernel generators. To stretch rollout volume per credit, we also test an <strong>asymmetric <code>Small → Mini</code> setup</strong>: after a quick 2–3 swarm smoke test confirming <code>Inkling-2-Mini</code> clears non-zero tool-calling pass rates, <code>Inkling-2-Small</code> serves as the outside reviewer while <code>Inkling-2-Mini</code> acts as the high-volume rollout worker and LoRA distillation target.
+      </p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Scientific RL Bottleneck</th>
+            <th>Failure Mode We Observed</th>
+            <th>How We Address It</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Zero-reward cold starts</strong></td>
+            <td>Frozen models hit 0% pass@k on coupled multiphysics tasks, leaving GRPO with zero signal.</td>
+            <td>Bootstrap initial verified solves via <code>meshevolve</code> coordination lessons + 250-turn caps before weight RL.</td>
+          </tr>
+          <tr>
+            <td><strong>Small validation suites (~100 tasks) &amp; loss skew</strong></td>
+            <td>Strict physics filters demand high rollout volume; one verbose task absorbed 40% of unweighted loss (−6 wins).</td>
+            <td>Keep DOE suites strictly held-out for validation; train on open-source coding corpora + procedural ODE/DAE/kernel generators with per-task loss balancing and <code>Inkling-2-Mini</code> rollouts.</td>
+          </tr>
+          <tr>
+            <td><strong>Multi-agent credit assignment</strong></td>
+            <td>A single terminal scalar reward mixes decisive edits with redundant team chatter.</td>
+            <td>Use <code>.mesh/events.jsonl</code> causal DAGs + intermediate compile/parity checkpoints + role-filtered LoRA updates.</td>
+          </tr>
+          <tr>
+            <td><strong>Reward hacking</strong></td>
+            <td>Under-specified tests invite shortcuts (e.g., zero-sum stencil tricks or reading reference files).</td>
+            <td>Out-of-process zero-gold grading, SHA256-locked decks, 51-pt full trajectories, direct CPU finite-difference sensitivity checks, and binary anti-cheat gates.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PLAN & BUDGET -->
+    <div class="prose">
+      <h2 id="plan">Six-month plan and $20,000 Tinker credit budget</h2>
+      <p>
+        We request <strong>$20,000 in direct Thinking Machines Tinker compute credits and checkpoint storage</strong> over six months. Budget estimates use published Tinker meters for <code>Inkling-2-Small</code> ($0.30/M uncached prefill, $0.03/M cached prefill, $1.00/M sample, $1.50/M train) and <code>gpt-oss-20b</code> ($0.18/$0.036/$0.45/$0.396 per 1M tokens) at our measured 95–98% prefix cache hit rate, plus a reserve for future stronger open-weight models. All air-gapped compilation, physics simulation, and grading run on UVA Rivanna as institutional cost-share. All code, role LoRAs, containerized verification harnesses, and ablation results will be released openly under Apache 2.0.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-canvas">
+        <img src="./assets/tinker/fig5-roadmap.png" alt="24-week execution roadmap across four phases and five workstreams" loading="lazy">
       </div>
-    </section>
+      <figcaption><strong>Figure 5.</strong> 24-week execution plan across four 6-week phases, with continuous matched-budget 2×2 ablations against held-out DOE validation suites.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Experiments &amp; Token Scope</th>
+            <th class="num">Credits</th>
+            <th class="num">Share</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Phase I (Weeks 1–6)</strong><br>Baselines &amp; Training Pipelines</td>
+            <td><code>Inkling-2-Mini</code> smoke test &amp; asymmetric <code>Small → Mini</code> review; single-agent vs. 3-team crossover across Mini, Small, and <code>gpt-oss-20b</code> (<code>n ≥ 5</code> seeds); open-source + procedural training pipelines (~800 swarms; ~4B cached prefill + ~2.4B sample tokens).</td>
+            <td class="num">$3,000</td>
+            <td class="num">15%</td>
+          </tr>
+          <tr>
+            <td><strong>Phase II (Weeks 7–12)</strong><br>Async Tinker LoRA RLVR</td>
+            <td>Wire <code>.mesh/events.jsonl</code> causal harvester and stratified, task-balanced, brevity-aware GRPO into Tinker async <code>forward_backward()</code> + live hot-swap (~6B cached prefill, ~3.5B sample, ~2.2B training tokens).</td>
+            <td class="num">$7,000</td>
+            <td class="num">35%</td>
+          </tr>
+          <tr>
+            <td><strong>Phase III (Weeks 13–18)</strong><br>2×2 Ablations &amp; Role LoRAs</td>
+            <td>Matched-budget 4-arm ablations + 3 role-specialized LoRAs (Physicist, Kernel, QA) served on one shared base (~3.5B sample, ~1.6B training tokens).</td>
+            <td class="num">$6,000</td>
+            <td class="num">30%</td>
+          </tr>
+          <tr>
+            <td><strong>Phase IV (Weeks 19–24)</strong><br>Scale Transfer &amp; Open Release</td>
+            <td>Transfer and teacher-to-specialist distillation onto future stronger open-weight models, checkpoint storage ($0.10/GB-mo), offline export via <code>save_weights_external()</code> to air-gapped <code>vLLM / SGLang</code>, and Apache 2.0 release.</td>
+            <td class="num">$4,000</td>
+            <td class="num">20%</td>
+          </tr>
+          <tr class="total-row">
+            <td>Total Requested</td>
+            <td>100% direct Tinker compute &amp; storage (UVA Rivanna verification contributed as institutional cost-share; no indirect cash overhead)</td>
+            <td class="num">$20,000</td>
+            <td class="num">100%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <footer>
-      Geoffrey C. Fox &amp; Tianle Zhong (University of Virginia) · Thinking Machines Lab Tinker Research Grant Proposal (Follow-On Scale-Up, $20,000 Tinker Credits) · December 2026 · Plain-text submission version: <a href="./tinker-proposal.txt">tinker-proposal.txt</a>
+      Geoffrey C. Fox &amp; Tianle Zhong · University of Virginia · December 2026 ·
+      <a href="https://github.com/Luosuu/meshswarm" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="./index.html">Results Showcase</a> ·
+      <a href="./tinker-proposal.txt">Plain-Text Copy</a>
     </footer>
-  </main>
+  </article>
 
   <script>
     const themeBtn = document.getElementById("theme-toggle");
